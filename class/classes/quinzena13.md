@@ -1,0 +1,1301 @@
+# Quinzena 13 - Manutenção, monitoramento e atualização do PostgreSQL
+
+Tema: Administração, manutenção, monitoramento e atualização de instâncias PostgreSQL
+
+Sistema Operacional: Rocky Linux
+
+Versão de referência: PostgreSQL 18
+
+Dedicação: aproximadamente 30 minutos por dia
+
+---
+
+# Objetivo da quinzena
+
+Na última quinzena, você estudou como o PostgreSQL funciona internamente e como o administrador controla seu comportamento.
+
+Aprendeu sobre:
+
+- arquitetura do PostgreSQL;
+- processo principal e processos auxiliares;
+- processos responsáveis pelas conexões;
+- memória compartilhada;
+- WAL e checkpoints;
+- arquivos de configuração;
+- parâmetros da instância;
+- gerenciamento de conexões;
+- localização e consulta dos logs.
+
+Agora vamos avançar para as atividades de administração e manutenção de uma instância em funcionamento.
+
+Conhecer a arquitetura é importante, mas também precisamos saber como acompanhar o comportamento do banco, identificar problemas e executar procedimentos de manutenção.
+
+Nesta quinzena, vamos estudar:
+
+- monitoramento da instância;
+- estatísticas de atividade;
+- acompanhamento de conexões e sessões;
+- identificação de consultas demoradas;
+- bloqueios e concorrência;
+- MVCC e tuplas mortas;
+- VACUUM e ANALYZE;
+- funcionamento do autovacuum;
+- monitoramento de I/O;
+- atualização do PostgreSQL;
+- diferenças entre atualizações menores e versões principais.
+
+O objetivo não é aprofundar em tuning ou otimização de consultas.
+
+Primeiro precisamos aprender a observar o funcionamento do PostgreSQL, identificar situações que exigem intervenção e executar procedimentos básicos de manutenção.
+
+Também vamos realizar uma atualização do PostgreSQL em ambiente de laboratório.
+
+---
+
+# Como estudar
+
+Continue utilizando aproximadamente 30 minutos por dia.
+
+A proposta é trabalhar em pequenas etapas.
+
+Para cada atividade:
+
+1. Leia o enunciado.
+2. Pesquise o assunto.
+3. Consulte a documentação oficial.
+4. Execute os testes no ambiente de laboratório.
+5. Observe os resultados.
+6. Registre suas descobertas no diário de bordo.
+
+Não execute procedimentos de manutenção ou atualização sem antes entender sua finalidade e seu impacto.
+
+Sempre que for realizar uma operação que possa modificar dados ou interromper o serviço:
+
+- identifique a instância;
+- verifique seu estado atual;
+- faça uma cópia de segurança quando necessário;
+- registre a versão instalada;
+- consulte a documentação;
+- execute o procedimento no ambiente de laboratório;
+- valide o resultado.
+
+Não faça alterações no ambiente de produção.
+
+---
+
+# Material de apoio
+
+## Documentação oficial do PostgreSQL 18
+
+Documentação geral:
+
+https://www.postgresql.org/docs/18/
+
+Monitoring Database Activity:
+
+https://www.postgresql.org/docs/18/monitoring.html
+
+The Statistics Collector:
+
+https://www.postgresql.org/docs/18/monitoring-stats.html
+
+Viewing Statistics:
+
+https://www.postgresql.org/docs/18/monitoring-stats.html
+
+Routine Vacuuming:
+
+https://www.postgresql.org/docs/18/routine-vacuuming.html
+
+VACUUM:
+
+https://www.postgresql.org/docs/18/sql-vacuum.html
+
+ANALYZE:
+
+https://www.postgresql.org/docs/18/sql-analyze.html
+
+Autovacuum:
+
+https://www.postgresql.org/docs/18/runtime-config-autovacuum.html
+
+Database Physical Storage:
+
+https://www.postgresql.org/docs/18/storage.html
+
+I/O Statistics:
+
+https://www.postgresql.org/docs/18/monitoring-stats.html
+
+Server Administration:
+
+https://www.postgresql.org/docs/18/admin.html
+
+Upgrading a PostgreSQL Cluster:
+
+https://www.postgresql.org/docs/18/upgrading.html
+
+pg_upgrade:
+
+https://www.postgresql.org/docs/18/pgupgrade.html
+
+Backup and Restore:
+
+https://www.postgresql.org/docs/18/backup.html
+
+## Material complementar
+
+Para conteúdos em português, pesquise por:
+
+- PostgreSQL monitoring;
+- PostgreSQL pg_stat_activity;
+- PostgreSQL pg_stat_database;
+- PostgreSQL pg_stat_user_tables;
+- PostgreSQL pg_stat_io;
+- PostgreSQL locks and blocking queries;
+- PostgreSQL MVCC;
+- PostgreSQL dead tuples;
+- PostgreSQL VACUUM;
+- PostgreSQL autovacuum;
+- PostgreSQL ANALYZE;
+- PostgreSQL minor upgrade;
+- PostgreSQL major upgrade;
+- PostgreSQL pg_upgrade;
+- PostgreSQL update Rocky Linux.
+
+Não é necessário assistir a vários vídeos sobre o mesmo assunto. Escolha um material que consiga acompanhar e utilize a documentação oficial para complementar.
+
+---
+
+# Diário de bordo
+
+Continue utilizando o arquivo:
+
+`diario.md`
+
+Para cada atividade registre:
+
+- Data
+- Atividade
+- O que precisava fazer
+- O que pesquisou
+- Dificuldades encontradas
+- Como resolveu
+- O que aprendeu
+- Links consultados
+
+Nesta quinzena, dê atenção especial ao registro das consultas utilizadas para monitoramento e dos procedimentos de manutenção.
+
+Quando investigar uma situação, registre:
+
+- o que estava sendo observado;
+- qual ferramenta ou consulta foi utilizada;
+- quais informações foram encontradas;
+- como interpretou os resultados;
+- qual conclusão obteve.
+
+Quando realizar uma operação de manutenção ou atualização, registre:
+
+- estado anterior;
+- procedimento executado;
+- comandos utilizados;
+- resultado obtido;
+- validações realizadas;
+- eventuais dificuldades.
+
+---
+
+# Atividade 1 - Conhecendo as ferramentas de monitoramento do PostgreSQL
+
+Nível: Básico
+
+Dificuldade: Moderada
+
+Tempo estimado: 30 minutos
+
+---
+
+## Enunciado
+
+Na última quinzena, você aprendeu a identificar os processos do PostgreSQL no Rocky Linux.
+
+Agora vamos avançar e investigar como o próprio PostgreSQL disponibiliza informações sobre seu funcionamento.
+
+O PostgreSQL possui diversas views administrativas que permitem acompanhar a atividade da instância.
+
+Pesquise o funcionamento das seguintes views:
+
+- `pg_stat_activity`;
+- `pg_stat_database`;
+- `pg_stat_user_tables`;
+- `pg_stat_user_indexes`;
+- `pg_stat_io`.
+
+Procure compreender:
+
+1. Qual é a finalidade de cada view?
+2. Que tipo de informação ela disponibiliza?
+3. Qual a diferença entre estatísticas da instância e estatísticas de uma tabela?
+4. Como essas informações podem ajudar um administrador?
+5. Existem diferenças entre as estatísticas coletadas e os dados efetivamente armazenados nas tabelas?
+
+Depois, utilize o `psql` para consultar essas views.
+
+Não é necessário interpretar todos os campos neste momento.
+
+O objetivo é conhecer as principais fontes de informação disponíveis para acompanhar uma instância PostgreSQL.
+
+---
+
+## Dica
+
+O PostgreSQL disponibiliza estatísticas internas que permitem acompanhar diferentes aspectos do funcionamento do banco.
+
+Não confunda as views de estatísticas com as tabelas que armazenam os dados dos usuários.
+
+As views administrativas apresentam informações sobre a atividade e o comportamento do servidor.
+
+---
+
+## Palavras-chave para pesquisa
+
+- PostgreSQL monitoring
+- PostgreSQL statistics views
+- PostgreSQL pg_stat_activity
+- PostgreSQL pg_stat_database
+- PostgreSQL pg_stat_user_tables
+- PostgreSQL pg_stat_io
+
+---
+
+## Ao concluir esta atividade você deverá ser capaz de:
+
+- identificar as principais views de monitoramento;
+- explicar a finalidade de cada uma;
+- consultar estatísticas da instância;
+- compreender a importância dessas informações para a administração.
+
+---
+
+## Checklist
+
+- [ ] Views administrativas pesquisadas.
+- [ ] `pg_stat_activity` consultada.
+- [ ] `pg_stat_database` consultada.
+- [ ] `pg_stat_user_tables` consultada.
+- [ ] `pg_stat_user_indexes` consultada.
+- [ ] `pg_stat_io` pesquisada.
+- [ ] Diferenças entre as informações compreendidas.
+- [ ] Diário de bordo atualizado.
+
+---
+
+# Atividade 2 - Monitorando conexões e consultas
+
+Nível: Básico
+
+Dificuldade: Moderada
+
+Tempo estimado: 30 minutos
+
+---
+
+## Enunciado
+
+Na Quinzena 12, você estudou os parâmetros relacionados às conexões e conheceu a view `pg_stat_activity`.
+
+Agora vamos utilizá-la para investigar o comportamento de uma instância em funcionamento.
+
+Pesquise como identificar:
+
+- usuários conectados;
+- databases acessados;
+- quantidade de sessões;
+- sessões ativas;
+- sessões ociosas;
+- consultas em execução;
+- horário de início das consultas;
+- tempo de duração das consultas.
+
+Utilize a view `pg_stat_activity` para realizar a investigação.
+
+Depois abra duas ou mais sessões utilizando o `psql`.
+
+Execute consultas em diferentes sessões e observe como elas aparecem nas estatísticas.
+
+Investigue também:
+
+1. Qual é a diferença entre uma sessão ativa e uma sessão ociosa?
+2. O que significa uma sessão estar em estado `idle in transaction`?
+3. Como identificar há quanto tempo uma consulta está em execução?
+4. Como identificar o usuário e o database associados a uma sessão?
+5. Todas as conexões abertas estão necessariamente executando consultas?
+
+Registre as consultas SQL utilizadas e os resultados encontrados.
+
+---
+
+## Dica
+
+Observe especialmente os campos:
+
+- `pid`;
+- `usename`;
+- `datname`;
+- `application_name`;
+- `state`;
+- `query_start`;
+- `state_change`;
+- `query`.
+
+Pesquise também a função `now()` e como calcular o tempo decorrido de uma consulta.
+
+---
+
+## Palavras-chave para pesquisa
+
+- PostgreSQL pg_stat_activity
+- PostgreSQL active sessions
+- PostgreSQL idle connections
+- PostgreSQL query monitoring
+- PostgreSQL connection monitoring
+- PostgreSQL idle in transaction
+
+---
+
+## Ao concluir esta atividade você deverá ser capaz de:
+
+- monitorar sessões conectadas;
+- identificar consultas em execução;
+- diferenciar sessões ativas e ociosas;
+- identificar o usuário e o database de cada sessão;
+- interpretar informações básicas de atividade.
+
+---
+
+## Checklist
+
+- [ ] Sessões consultadas.
+- [ ] Usuários conectados identificados.
+- [ ] Databases identificados.
+- [ ] Sessões ativas identificadas.
+- [ ] Sessões ociosas identificadas.
+- [ ] Consultas em execução observadas.
+- [ ] Tempo de execução investigado.
+- [ ] Diário de bordo atualizado.
+
+---
+
+# Atividade 3 - Identificando consultas demoradas e bloqueios
+
+Nível: Intermediário
+
+Dificuldade: Moderada
+
+Tempo estimado: 45 minutos
+
+---
+
+## Enunciado
+
+Agora vamos investigar duas situações comuns na administração de bancos de dados:
+
+- consultas que permanecem em execução por muito tempo;
+- transações que ficam aguardando a liberação de recursos.
+
+Primeiro, pesquise como identificar consultas demoradas utilizando `pg_stat_activity`.
+
+Investigue:
+
+1. Como identificar consultas que estão em execução?
+2. Como calcular seu tempo de execução?
+3. Como identificar consultas que estão aguardando algum recurso?
+4. Como identificar o processo responsável por uma sessão?
+
+Em seguida, vamos trabalhar com bloqueios.
+
+Crie duas sessões utilizando o `psql`.
+
+Em uma delas:
+
+- inicie uma transação;
+- execute uma operação que mantenha um bloqueio sobre uma tabela;
+- mantenha a transação aberta.
+
+Na segunda sessão, tente executar uma operação que dependa do bloqueio mantido pela primeira.
+
+Observe o comportamento.
+
+Pesquise como utilizar:
+
+- `pg_stat_activity`;
+- `pg_locks`;
+- `pg_blocking_pids()`.
+
+Depois responda:
+
+1. Qual sessão está aguardando?
+2. Qual sessão está mantendo o bloqueio?
+3. Como identificar a relação entre as duas sessões?
+4. O que acontece quando a transação responsável pelo bloqueio é encerrada?
+5. Por que transações abertas por muito tempo podem prejudicar o funcionamento do banco?
+
+Finalize a atividade encerrando corretamente as transações.
+
+---
+
+## Dica
+
+Não confunda uma consulta demorada com uma consulta bloqueada.
+
+Uma consulta pode estar demorando devido ao volume de dados processado, à espera por I/O ou a outros fatores.
+
+Uma consulta bloqueada pode estar simplesmente aguardando outra transação liberar determinado recurso.
+
+Investigue os dois cenários.
+
+---
+
+## Palavras-chave para pesquisa
+
+- PostgreSQL locks
+- PostgreSQL blocking queries
+- PostgreSQL pg_locks
+- PostgreSQL pg_blocking_pids
+- PostgreSQL long running queries
+- PostgreSQL transaction locks
+
+---
+
+## Ao concluir esta atividade você deverá ser capaz de:
+
+- identificar consultas demoradas;
+- identificar sessões bloqueadas;
+- localizar a sessão responsável por um bloqueio;
+- compreender a relação entre transações e concorrência;
+- utilizar views administrativas para investigar problemas.
+
+---
+
+## Checklist
+
+- [ ] Consultas demoradas pesquisadas.
+- [ ] Duas sessões abertas.
+- [ ] Bloqueio reproduzido.
+- [ ] Sessão bloqueada identificada.
+- [ ] Sessão responsável pelo bloqueio identificada.
+- [ ] `pg_locks` pesquisada.
+- [ ] `pg_blocking_pids()` pesquisada.
+- [ ] Transações encerradas corretamente.
+- [ ] Diário de bordo atualizado.
+
+---
+
+# Atividade 4 - Entendendo MVCC e as tuplas mortas
+
+Nível: Intermediário
+
+Dificuldade: Moderada
+
+Tempo estimado: 45 minutos
+
+---
+
+## Enunciado
+
+Na Quinzena 12, você estudou a arquitetura interna do PostgreSQL e compreendeu como o banco utiliza memória, processos e arquivos de armazenamento.
+
+Agora vamos aprofundar um conceito importante para entender a manutenção das tabelas: MVCC (Multi-Version Concurrency Control).
+
+Pesquise como o PostgreSQL utiliza MVCC para controlar o acesso concorrente aos dados.
+
+Procure compreender:
+
+- versões de registros;
+- transações;
+- visibilidade dos dados;
+- operações de INSERT;
+- operações de UPDATE;
+- operações de DELETE;
+- tuplas mortas (*dead tuples*).
+
+Depois responda:
+
+1. O que significa MVCC?
+2. Por que o PostgreSQL mantém diferentes versões de registros?
+3. O que acontece internamente quando um registro é atualizado?
+4. O que acontece quando um registro é excluído?
+5. O que são tuplas mortas?
+6. Por que essas tuplas precisam ser tratadas?
+7. Qual é a relação entre MVCC e VACUUM?
+
+Crie uma tabela de testes e execute operações de inserção, atualização e exclusão.
+
+Observe as estatísticas da tabela antes e depois das operações.
+
+Utilize `pg_stat_user_tables` para investigar as informações disponíveis.
+
+Não tente excluir manualmente arquivos ou modificar estruturas internas do banco.
+
+O objetivo é compreender por que o PostgreSQL precisa de mecanismos de manutenção.
+
+---
+
+## Dica
+
+Uma operação de UPDATE no PostgreSQL não significa simplesmente sobrescrever os dados existentes.
+
+O funcionamento do MVCC envolve versões de registros e regras de visibilidade associadas às transações.
+
+Procure entender esse comportamento antes de estudar o VACUUM.
+
+---
+
+## Palavras-chave para pesquisa
+
+- PostgreSQL MVCC
+- PostgreSQL tuple versions
+- PostgreSQL dead tuples
+- PostgreSQL transaction visibility
+- PostgreSQL UPDATE internals
+- PostgreSQL DELETE internals
+
+---
+
+## Ao concluir esta atividade você deverá ser capaz de:
+
+- explicar o conceito de MVCC;
+- compreender como o PostgreSQL trabalha com versões de registros;
+- explicar o que são tuplas mortas;
+- compreender a relação entre MVCC e manutenção das tabelas.
+
+---
+
+## Checklist
+
+- [ ] MVCC pesquisado.
+- [ ] Funcionamento das transações compreendido.
+- [ ] Comportamento do UPDATE investigado.
+- [ ] Comportamento do DELETE investigado.
+- [ ] Conceito de tuplas mortas compreendido.
+- [ ] Tabela de testes criada.
+- [ ] Estatísticas observadas.
+- [ ] Diário de bordo atualizado.
+
+---
+
+# Atividade 5 - Conhecendo VACUUM e ANALYZE
+
+Nível: Intermediário
+
+Dificuldade: Moderada
+
+Tempo estimado: 45 minutos
+
+---
+
+## Enunciado
+
+Agora que você compreende o conceito de MVCC e sabe o que são tuplas mortas, vamos estudar os mecanismos utilizados pelo PostgreSQL para realizar a manutenção das tabelas.
+
+Pesquise o funcionamento dos seguintes comandos:
+
+- `VACUUM`;
+- `VACUUM FULL`;
+- `ANALYZE`;
+- `VACUUM ANALYZE`.
+
+Para cada um, investigue:
+
+1. Qual é sua finalidade?
+2. Quando deve ser utilizado?
+3. O que acontece com as tuplas mortas?
+4. Como o PostgreSQL trata o espaço utilizado pelas tabelas?
+5. Qual é a diferença entre VACUUM e VACUUM FULL?
+6. Qual é a finalidade do ANALYZE?
+7. Como as estatísticas coletadas pelo ANALYZE ajudam o planejador de consultas?
+
+Depois utilize a tabela criada na atividade anterior.
+
+Execute operações de atualização e exclusão para produzir tuplas mortas.
+
+Observe as estatísticas antes e depois de executar VACUUM.
+
+Execute também ANALYZE e investigue as informações atualizadas.
+
+Não é necessário executar VACUUM FULL em tabelas grandes.
+
+Se desejar experimentar esse comando, utilize somente uma tabela pequena de laboratório.
+
+---
+
+## Dica
+
+Não confunda liberar espaço internamente com devolver espaço ao sistema operacional.
+
+O VACUUM convencional e o VACUUM FULL possuem comportamentos diferentes.
+
+O VACUUM FULL reescreve a tabela e exige um bloqueio mais restritivo, podendo causar indisponibilidade de acesso à tabela durante sua execução.
+
+Também não confunda VACUUM com ANALYZE.
+
+Um atua na manutenção das estruturas e no tratamento das tuplas mortas; o outro coleta estatísticas utilizadas pelo planejador de consultas.
+
+---
+
+## Palavras-chave para pesquisa
+
+- PostgreSQL VACUUM
+- PostgreSQL VACUUM FULL
+- PostgreSQL ANALYZE
+- PostgreSQL VACUUM ANALYZE
+- PostgreSQL table bloat
+- PostgreSQL query planner statistics
+
+---
+
+## Ao concluir esta atividade você deverá ser capaz de:
+
+- explicar a finalidade do VACUUM;
+- diferenciar VACUUM e VACUUM FULL;
+- compreender a finalidade do ANALYZE;
+- identificar a importância da manutenção das tabelas;
+- compreender como as estatísticas ajudam o planejador de consultas.
+
+---
+
+## Checklist
+
+- [ ] VACUUM pesquisado.
+- [ ] VACUUM FULL pesquisado.
+- [ ] ANALYZE pesquisado.
+- [ ] Diferenças entre os comandos compreendidas.
+- [ ] Operações de atualização e exclusão realizadas.
+- [ ] VACUUM executado.
+- [ ] ANALYZE executado.
+- [ ] Estatísticas comparadas.
+- [ ] Diário de bordo atualizado.
+
+---
+
+# Atividade 6 - Conhecendo o autovacuum
+
+Nível: Intermediário
+
+Dificuldade: Moderada
+
+Tempo estimado: 30 minutos
+
+---
+
+## Enunciado
+
+Na atividade anterior, você executou manualmente operações de VACUUM e ANALYZE.
+
+Entretanto, o PostgreSQL possui um mecanismo que automatiza parte dessas tarefas: o autovacuum.
+
+Pesquise como funciona esse mecanismo.
+
+Investigue:
+
+- autovacuum launcher;
+- autovacuum worker;
+- condições que disparam o autovacuum;
+- vacuum threshold;
+- vacuum scale factor;
+- analyze threshold;
+- analyze scale factor;
+- configurações por tabela.
+
+Depois responda:
+
+1. Qual é a finalidade do autovacuum?
+2. Qual é a responsabilidade do autovacuum launcher?
+3. Qual é a responsabilidade do autovacuum worker?
+4. Como o PostgreSQL identifica tabelas que precisam de manutenção?
+5. O autovacuum executa somente VACUUM?
+6. É possível configurar parâmetros diferentes para tabelas específicas?
+7. O que pode acontecer quando o autovacuum não consegue acompanhar o volume de alterações?
+
+Utilize as views administrativas para investigar as informações disponíveis sobre as tabelas.
+
+Verifique também os parâmetros relacionados ao autovacuum na sua instância.
+
+Não altere os parâmetros nesta atividade.
+
+O objetivo é compreender como o PostgreSQL realiza a manutenção automática e por que esse mecanismo é importante.
+
+---
+
+## Dica
+
+O autovacuum não executa suas operações em intervalos fixos para todas as tabelas.
+
+A necessidade de manutenção depende das estatísticas e dos limites configurados.
+
+Pesquise como o PostgreSQL calcula esses limites.
+
+---
+
+## Palavras-chave para pesquisa
+
+- PostgreSQL autovacuum
+- PostgreSQL autovacuum launcher
+- PostgreSQL autovacuum worker
+- PostgreSQL autovacuum threshold
+- PostgreSQL vacuum scale factor
+- PostgreSQL autovacuum configuration
+
+---
+
+## Ao concluir esta atividade você deverá ser capaz de:
+
+- explicar o funcionamento do autovacuum;
+- identificar seus principais processos;
+- compreender os critérios que disparam a manutenção automática;
+- consultar os parâmetros relacionados;
+- compreender a importância do autovacuum para a manutenção da instância.
+
+---
+
+## Checklist
+
+- [ ] Autovacuum pesquisado.
+- [ ] Launcher identificado.
+- [ ] Worker identificado.
+- [ ] Parâmetros de configuração pesquisados.
+- [ ] Critérios de execução compreendidos.
+- [ ] Estatísticas das tabelas consultadas.
+- [ ] Configurações por tabela pesquisadas.
+- [ ] Diário de bordo atualizado.
+
+---
+
+# Atividade 7 - Investigando os logs e eventos de manutenção
+
+Nível: Intermediário
+
+Dificuldade: Moderada
+
+Tempo estimado: 30 minutos
+
+---
+
+## Enunciado
+
+Na Quinzena 12, você aprendeu a localizar os logs do PostgreSQL e conheceu os principais parâmetros de logging.
+
+Agora vamos utilizar esse conhecimento para investigar eventos relacionados à manutenção e ao funcionamento da instância.
+
+Pesquise como identificar mensagens relacionadas a:
+
+- inicialização e encerramento do serviço;
+- execução de VACUUM;
+- execução de autovacuum;
+- erros durante operações de manutenção;
+- consultas demoradas;
+- sessões encerradas;
+- problemas relacionados a conexões.
+
+Investigue os parâmetros:
+
+- `log_autovacuum_min_duration`;
+- `log_min_duration_statement`;
+- `log_connections`;
+- `log_disconnections`.
+
+Para cada parâmetro, identifique:
+
+1. Qual é sua finalidade?
+2. Qual é o valor atual?
+3. A alteração exige reload ou restart?
+4. Que tipo de informação pode ser encontrada nos logs?
+
+Depois consulte os logs do PostgreSQL no Rocky Linux.
+
+Identifique se existem registros de atividades de autovacuum e procure compreender as mensagens encontradas.
+
+Não é necessário modificar os parâmetros nesta atividade.
+
+---
+
+## Dica
+
+A ausência de mensagens de autovacuum não significa necessariamente que o mecanismo não esteja funcionando.
+
+A geração dessas mensagens depende da configuração de logging e das condições estabelecidas para seu registro.
+
+Observe também que a localização dos logs depende da configuração da instância e da forma como o serviço foi instalado.
+
+---
+
+## Palavras-chave para pesquisa
+
+- PostgreSQL log_autovacuum_min_duration
+- PostgreSQL autovacuum logs
+- PostgreSQL logging configuration
+- PostgreSQL log_min_duration_statement
+- Rocky Linux journalctl
+- PostgreSQL maintenance logs
+
+---
+
+## Ao concluir esta atividade você deverá ser capaz de:
+
+- identificar registros relacionados à manutenção;
+- consultar mensagens de autovacuum;
+- compreender os parâmetros de logging relacionados;
+- utilizar logs para investigar o comportamento da instância.
+
+---
+
+## Checklist
+
+- [ ] Parâmetros de logging pesquisados.
+- [ ] Valores atuais identificados.
+- [ ] Necessidade de reload ou restart pesquisada.
+- [ ] Logs consultados.
+- [ ] Mensagens de manutenção investigadas.
+- [ ] Eventos de autovacuum pesquisados.
+- [ ] Diário de bordo atualizado.
+
+---
+
+# Atividade 8 - Conhecendo as estatísticas de I/O e utilização do banco
+
+Nível: Intermediário
+
+Dificuldade: Moderada
+
+Tempo estimado: 30 minutos
+
+---
+
+## Enunciado
+
+Na Quinzena 12, você estudou o funcionamento do WAL, dos checkpoints e da memória compartilhada.
+
+Agora vamos investigar como o PostgreSQL disponibiliza informações sobre operações de leitura e escrita.
+
+Pesquise a view `pg_stat_io`.
+
+Investigue:
+
+- operações de leitura;
+- operações de escrita;
+- operações de extensão;
+- operações de sincronização;
+- quantidade de blocos processados;
+- estatísticas por tipo de backend;
+- estatísticas por contexto de I/O.
+
+Pesquise também a view `pg_stat_database` e identifique informações relacionadas a:
+
+- blocos lidos;
+- blocos encontrados em cache;
+- transações executadas;
+- operações de leitura e escrita;
+- conflitos e deadlocks.
+
+Depois execute algumas operações no banco de dados e compare as estatísticas antes e depois.
+
+Responda:
+
+1. O que é I/O?
+2. Qual é a diferença entre leitura em cache e leitura em disco?
+3. O que significa um bloco ser encontrado em cache?
+4. Como as estatísticas de I/O podem ajudar na investigação de problemas?
+5. Por que essas informações não devem ser analisadas isoladamente?
+
+Não é necessário realizar otimizações nesta atividade.
+
+O objetivo é aprender a interpretar informações básicas sobre a utilização dos recursos do banco.
+
+---
+
+## Dica
+
+O PostgreSQL 18 disponibiliza a view `pg_stat_io` para acompanhar estatísticas de I/O.
+
+Também é importante conhecer a diferença entre estatísticas de I/O e estatísticas de checkpoints.
+
+Consulte a documentação específica da versão 18, evitando materiais antigos que apresentem a organização das estatísticas de versões anteriores.
+
+---
+
+## Palavras-chave para pesquisa
+
+- PostgreSQL pg_stat_io
+- PostgreSQL I/O statistics
+- PostgreSQL shared buffers
+- PostgreSQL cache hit ratio
+- PostgreSQL pg_stat_database
+- PostgreSQL checkpoint statistics
+
+---
+
+## Ao concluir esta atividade você deverá ser capaz de:
+
+- explicar o conceito de I/O;
+- consultar estatísticas de leitura e escrita;
+- interpretar informações básicas de `pg_stat_io`;
+- compreender a diferença entre leitura em cache e leitura em disco;
+- utilizar estatísticas para investigar o comportamento do banco.
+
+---
+
+## Checklist
+
+- [ ] Conceito de I/O pesquisado.
+- [ ] `pg_stat_io` pesquisada.
+- [ ] `pg_stat_database` consultada.
+- [ ] Estatísticas de leitura investigadas.
+- [ ] Estatísticas de escrita investigadas.
+- [ ] Diferença entre cache e disco compreendida.
+- [ ] Estatísticas antes e depois comparadas.
+- [ ] Diário de bordo atualizado.
+
+---
+
+# Atividade 9 - Conhecendo as versões e o processo de atualização do PostgreSQL
+
+Nível: Intermediário
+
+Dificuldade: Moderada
+
+Tempo estimado: 30 minutos
+
+---
+
+## Enunciado
+
+Agora vamos estudar como funciona o versionamento e o processo de atualização do PostgreSQL.
+
+Até aqui utilizamos o PostgreSQL 18 como referência.
+
+Entretanto, o PostgreSQL recebe atualizações periódicas, tanto para correções quanto para a introdução de novas funcionalidades.
+
+Pesquise como o PostgreSQL organiza suas versões.
+
+Investigue:
+
+- versões principais (*major versions*);
+- versões menores (*minor releases*);
+- correções de segurança;
+- correções de bugs;
+- compatibilidade entre versões;
+- ciclo de suporte das versões.
+
+Depois responda:
+
+1. Qual é a diferença entre uma versão principal e uma versão menor?
+2. Uma atualização menor exige migração dos arquivos de dados?
+3. Uma atualização entre versões principais exige procedimentos adicionais?
+4. Por que é importante acompanhar as atualizações disponibilizadas?
+5. Como identificar a versão instalada?
+6. Como verificar se existem atualizações disponíveis no Rocky Linux?
+7. Quais cuidados devem ser tomados antes de atualizar uma instância?
+
+Investigue também como o PostgreSQL é distribuído no Rocky Linux.
+
+Identifique:
+
+- origem dos pacotes instalados;
+- repositório utilizado;
+- pacotes relacionados ao servidor;
+- versão atualmente instalada;
+- serviço responsável pela instância.
+
+Não execute a atualização nesta atividade.
+
+O objetivo é compreender o versionamento e preparar o ambiente para a atividade prática seguinte.
+
+---
+
+## Dica
+
+No PostgreSQL, uma atualização menor dentro da mesma versão principal normalmente preserva a compatibilidade dos arquivos de dados.
+
+Já uma atualização entre versões principais pode exigir procedimentos específicos, como `pg_upgrade` ou exportação e importação dos dados.
+
+Não confunda a atualização dos pacotes com a migração de uma instância entre versões principais.
+
+---
+
+## Palavras-chave para pesquisa
+
+- PostgreSQL versioning policy
+- PostgreSQL minor release
+- PostgreSQL major version
+- PostgreSQL release notes
+- Rocky Linux PostgreSQL packages
+- PostgreSQL PGDG repository
+- PostgreSQL update
+
+---
+
+## Ao concluir esta atividade você deverá ser capaz de:
+
+- diferenciar versões principais e menores;
+- identificar a versão instalada;
+- identificar a origem dos pacotes;
+- compreender as diferenças entre os processos de atualização;
+- identificar os cuidados necessários antes de atualizar.
+
+---
+
+## Checklist
+
+- [ ] Política de versionamento pesquisada.
+- [ ] Diferença entre major e minor compreendida.
+- [ ] Versão instalada identificada.
+- [ ] Repositório utilizado identificado.
+- [ ] Pacotes instalados investigados.
+- [ ] Processo de atualização pesquisado.
+- [ ] Cuidados antes da atualização registrados.
+- [ ] Diário de bordo atualizado.
+
+---
+
+# Atividade 10 - Atualizando o PostgreSQL 18 no Rocky Linux
+
+Nível: Intermediário
+
+Dificuldade: Moderada
+
+Tempo estimado: 45 minutos
+
+---
+
+## Enunciado
+
+Agora vamos realizar uma atualização do PostgreSQL em ambiente de laboratório.
+
+O objetivo é praticar o procedimento de atualização de uma versão menor do PostgreSQL 18.
+
+Antes de começar, verifique a versão instalada.
+
+Utilize o PostgreSQL e o sistema operacional para identificar:
+
+- versão do servidor;
+- versão dos pacotes instalados;
+- repositório utilizado;
+- estado atual do serviço.
+
+Antes de atualizar:
+
+1. Consulte as notas de versão (*release notes*).
+2. Verifique se existe uma atualização menor disponível.
+3. Identifique os pacotes que serão atualizados.
+4. Faça um backup dos bancos de dados de teste.
+5. Registre a versão original.
+6. Verifique o procedimento recomendado para o repositório utilizado.
+
+Depois execute a atualização utilizando o gerenciador de pacotes do Rocky Linux.
+
+Utilize o `dnf` para consultar e atualizar os pacotes.
+
+Após a atualização:
+
+- verifique novamente a versão instalada;
+- confirme se o serviço está em funcionamento;
+- verifique se os databases continuam acessíveis;
+- execute consultas de teste;
+- consulte os logs;
+- confirme se as aplicações conseguem estabelecer conexões.
+
+Registre todo o procedimento no diário de bordo.
+
+Não realize atualização entre versões principais nesta atividade.
+
+---
+
+## Dica
+
+No Rocky Linux, a atualização dos pacotes é realizada por meio do `dnf`.
+
+Pesquise como utilizar:
+
+- `dnf check-update`;
+- `dnf list installed`;
+- `dnf info`;
+- `dnf update`.
+
+Atenção: os nomes dos pacotes e serviços podem variar conforme a origem da instalação.
+
+Se estiver utilizando os pacotes do repositório PGDG, identifique os pacotes correspondentes à versão 18.
+
+Não utilize comandos genéricos de atualização sem verificar quais pacotes serão modificados.
+
+Uma atualização menor normalmente preserva os arquivos de dados, mas os novos binários precisam ser carregados pelo serviço. Siga o procedimento de reinicialização recomendado para a instalação.
+
+---
+
+## Palavras-chave para pesquisa
+
+- Rocky Linux dnf update
+- PostgreSQL 18 minor upgrade
+- PostgreSQL PGDG packages
+- PostgreSQL release notes
+- PostgreSQL systemctl restart
+- PostgreSQL version verification
+- PostgreSQL backup before upgrade
+
+---
+
+## Ao concluir esta atividade você deverá ser capaz de:
+
+- verificar atualizações disponíveis;
+- identificar os pacotes do PostgreSQL;
+- preparar um ambiente antes da atualização;
+- realizar uma atualização menor;
+- verificar a versão após a atualização;
+- validar o funcionamento da instância.
+
+---
+
+## Checklist
+
+- [ ] Versão original registrada.
+- [ ] Pacotes instalados identificados.
+- [ ] Atualização disponível verificada.
+- [ ] Release notes consultadas.
+- [ ] Backup realizado.
+- [ ] Pacotes atualizados.
+- [ ] Serviço verificado.
+- [ ] Nova versão confirmada.
+- [ ] Databases acessíveis.
+- [ ] Consultas de teste executadas.
+- [ ] Logs consultados.
+- [ ] Diário de bordo atualizado.
+
+---
+
+# Atividade 11 - Planejando uma atualização entre versões principais
+
+Nível: Intermediário
+
+Dificuldade: Moderada
+
+Tempo estimado: 45 minutos
+
+---
+
+## Enunciado
+
+Na atividade anterior, você realizou uma atualização menor do PostgreSQL.
+
+Agora vamos estudar uma operação mais complexa: a atualização entre versões principais.
+
+Por exemplo:
+
+- PostgreSQL 17 para PostgreSQL 18;
+- PostgreSQL 18 para uma versão principal futura.
+
+Diferentemente de uma atualização menor, esse procedimento pode exigir a migração dos dados para um novo formato de armazenamento.
+
+Pesquise as estratégias disponíveis:
+
+- `pg_upgrade`;
+- `pg_dump`;
+- `pg_restore`.
+
+Para cada estratégia, investigue:
+
+1. Como funciona?
+2. Quais são suas vantagens?
+3. Quais são suas limitações?
+4. Como são tratados os arquivos de dados?
+5. Qual é o impacto sobre o tempo de indisponibilidade?
+6. Quais cuidados devem ser tomados com extensões?
+
+Depois elabore um procedimento de atualização entre duas versões principais do PostgreSQL.
+
+O planejamento deverá contemplar:
+
+- identificação das versões de origem e destino;
+- levantamento das extensões instaladas;
+- verificação de compatibilidade das aplicações;
+- backup completo;
+- estratégia de atualização;
+- planejamento da indisponibilidade;
+- validação dos dados;
+- atualização das estatísticas;
+- estratégia de retorno em caso de falha.
+
+Não é necessário executar uma migração real.
+
+O objetivo é compreender o processo e saber quais etapas devem ser planejadas antes de uma atualização entre versões principais.
+
+---
+
+## Dica
+
+O `pg_upgrade` permite atualizar um cluster PostgreSQL entre versões principais sem precisar realizar uma exportação e importação completa de todos os dados.
+
+Entretanto, existem requisitos e procedimentos específicos.
+
+Pesquise também as opções de execução do `pg_upgrade`, como os modos `copy` e `link`.
+
+Não considere o backup uma etapa opcional.
+
+Uma atualização precisa ter uma estratégia de recuperação caso alguma validação falhe.
+
+---
+
+## Palavras-chave para pesquisa
+
+- PostgreSQL major upgrade
+- PostgreSQL pg_upgrade
+- PostgreSQL pg_dump
+- PostgreSQL pg_restore
+- PostgreSQL upgrade compatibility
+- PostgreSQL extension compatibility
+- PostgreSQL upgrade rollback
+- PostgreSQL upgrade downtime
+
+---
+
+## Ao concluir esta atividade você deverá ser capaz de:
+
+- diferenciar atualizações menores e principais;
+- explicar as estratégias de atualização;
+- compreender a finalidade do `pg_upgrade`;
+- identificar os principais riscos de uma migração;
+- elaborar um planejamento básico de atualização.
+
+---
+
+## Checklist
+
+- [ ] Atualização entre versões principais pesquisada.
+- [ ] `pg_upgrade` pesquisado.
+- [ ] `pg_dump` e `pg_restore` pesquisados.
+- [ ] Estratégias comparadas.
+- [ ] Compatibilidade das extensões considerada.
+- [ ] Backup incluído no planejamento.
+- [ ] Indisponibilidade considerada.
+- [ ] Validação pós-atualização planejada.
+- [ ] Estratégia de retorno documentada.
+- [ ] Diário de bordo atualizado.
+
+---
+
+# Distribuição sugerida dos 15 dias
+
+A distribuição abaixo é uma referência. Se uma atividade exigir mais pesquisa, avance no seu próprio ritmo, mantendo a dedicação aproximada de 30 minutos por dia.
+
+| Dia | Atividade |
+|---|---|
+| 1 | Atividade 1 - Ferramentas de monitoramento |
+| 2 | Atividade 2 - Monitoramento de conexões |
+| 3 | Atividade 3 - Consultas demoradas e bloqueios |
+| 4 | Atividade 3 - Investigação de bloqueios |
+| 5 | Atividade 4 - MVCC e tuplas mortas |
+| 6 | Atividade 5 - VACUUM e ANALYZE |
+| 7 | Atividade 6 - Autovacuum |
+| 8 | Atividade 7 - Logs e eventos de manutenção |
+| 9 | Atividade 8 - Estatísticas de I/O |
+| 10 | Atividade 9 - Versionamento do PostgreSQL |
+| 11 | Atividade 10 - Preparação para atualização |
+| 12 | Atividade 10 - Atual
