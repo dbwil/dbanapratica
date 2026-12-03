@@ -1299,3 +1299,17 @@ A distribuição abaixo é uma referência. Se uma atividade exigir mais pesquis
 | 10 | Atividade 9 - Versionamento do PostgreSQL |
 | 11 | Atividade 10 - Preparação para atualização |
 | 12 | Atividade 10 - Atual
+
+
+
+
+
+
+# Quinzena 13 - Manutenção, monitoramento e atualização do PostgreSQL
+
+
+
+### Atividade 1 - Conhecendo as ferramentas de monitoramento do PostgreSQL
+
+
+1.
