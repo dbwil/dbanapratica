@@ -1312,4 +1312,34 @@ A distribuição abaixo é uma referência. Se uma atividade exigir mais pesquis
 ### Atividade 1 - Conhecendo as ferramentas de monitoramento do PostgreSQL
 
 
-1.
+1. Verificando o serviço PostgreSQL
+
+
+'''text
+[wsantos@localhost ~]$ su
+Senha: 
+[root@localhost wsantos]# systemctl status postgresql-17
+● postgresql-17.service - PostgreSQL 17 database server
+     Loaded: loaded (/usr/lib/systemd/system/postgresql-17.service; enabled; pr>
+     Active: active (running) since Thu 2026-12-03 16:08:39 -03; 2h 53min ago
+       Docs: https://www.postgresql.org/docs/17/static/
+    Process: 961 ExecStartPre=/usr/pgsql-17/bin/postgresql-17-check-db-dir ${PG>
+   Main PID: 975 (postgres)
+      Tasks: 7 (limit: 10515)
+     Memory: 4.6M (peak: 29.9M)
+        CPU: 701ms
+     CGroup: /system.slice/postgresql-17.service
+             ├─ 975 /usr/pgsql-17/bin/postgres -D /var/lib/pgsql/17/data/
+             ├─1036 "postgres: logger "
+             ├─1050 "postgres: checkpointer "
+             ├─1051 "postgres: background writer "
+             ├─1539 "postgres: walwriter "
+             ├─1540 "postgres: autovacuum launcher "
+             └─1541 "postgres: logical replication launcher "
+
+dez 03 16:08:37 localhost.localdomain systemd[1]: Starting PostgreSQL 17 databa>
+dez 03 16:08:38 localhost.localdomain postgres[975]: 2026-12-03 16:08:38.181 -0>
+dez 03 16:08:38 localhost.localdomain postgres[975]: 2026-12-03 16:08:38.181 -0>
+dez 03 16:08:39 localhost.localdomain systemd[1]: Started PostgreSQL 17 databas>
+lines 1-22/22 (END)
+'''
