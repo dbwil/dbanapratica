@@ -1345,3 +1345,58 @@ dez 03 16:08:39 localhost.localdomain systemd[1]: Started PostgreSQL 17 databas>
 lines 1-22/22 (END)
 
 ```
+
+
+2. Entrando no PostgreSQL
+
+```text
+[root@localhost wsantos]# sudo -u postgres psql -d appdb 
+psql (17.11)
+Digite "help" para obter ajuda.
+
+appdb=#
+
+```
+
+3.Identificando a versão do sgbd
+
+```text
+appdb=# SELECT version();
+                                                  version                       
+                            
+--------------------------------------------------------------------------------
+----------------------------
+ PostgreSQL 17.11 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 11.5.0 20240719 
+(Red Hat 11.5.0-14), 64-bit
+(1 linha)
+
+appdb=# 
+
+```
+
+4. Identificando o banco no qual estou conectado.
+
+```text
+appdb=# SELECT current_database();
+ current_database 
+------------------
+ appdb
+(1 linha)
+
+appdb=# 
+```
+
+5. Identificando o usuário atual da conexão
+   
+```text
+
+appdb=# SELECT current_user;
+ current_user 
+--------------
+ postgres
+
+```
+
+
+Esses três comandos são importantes porque eu como administrador preciso saber em qual ambiente estou trabalhando antes de executar qualquer operação.
+
