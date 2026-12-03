@@ -1400,3 +1400,102 @@ appdb=# SELECT current_user;
 
 Esses três comandos são importantes porque eu como administrador preciso saber em qual ambiente estou trabalhando antes de executar qualquer operação.
 
+
+6. Consultando pg_stat_activity
+   
+```text
+appdb=# SELECT * FROM pg_stat_activity;
+ datid | datname |  pid  | leader_pid | usesysid | usename  | application_name |
+ client_addr | client_hostname | client_port |         backend_start         |  
+        xact_start           |          query_start          |         state_cha
+nge          | wait_event_type |     wait_event      | state  | backend_xid | ba
+ckend_xmin | query_id |              query              |         backend_type  
+       
+-------+---------+-------+------------+----------+----------+------------------+
+-------------+-----------------+-------------+-------------------------------+--
+-----------------------------+-------------------------------+------------------
+-------------+-----------------+---------------------+--------+-------------+---
+-----------+----------+---------------------------------+-----------------------
+-------
+ 24577 | appdb   | 14485 |            |       10 | postgres | psql             |
+             |                 |          -1 | 2026-12-03 19:06:45.631341-03 | 2
+026-12-03 19:18:10.960827-03 | 2026-12-03 19:18:10.960827-03 | 2026-12-03 19:18:
+10.960927-03 |                 |                     | active |             |   
+       807 |          | SELECT * FROM pg_stat_activity; | client backend
+       |         |  1540 |            |          |          |                  |
+             |                 |             | 2026-12-03 16:08:39.803593-03 |  
+                             |                               |                  
+             | Activity        | AutovacuumMain      |        |             |   
+           |          |                                 | autovacuum launcher
+       |         |  1541 |            |       10 | postgres |                  |
+             |                 |             | 2026-12-03 16:08:39.804315-03 |  
+                             |                               |                  
+             | Activity        | LogicalLauncherMain |        |             |   
+           |          |                                 | logical replication la
+uncher
+       |         |  1050 |            |          |          |                  |
+             |                 |             | 2026-12-03 16:08:38.223602-03 |  
+                             |                               |                  
+--Mais--
+
+```
+
+7. Consultando pg_stat_database
+
+```text
+appdb=# SELECT * FROM pg_stat_database;
+ datid |   datname   | numbackends | xact_commit | xact_rollback | blks_read | b
+lks_hit | tup_returned | tup_fetched | tup_inserted | tup_updated | tup_deleted 
+| conflicts | temp_files | temp_bytes | deadlocks | checksum_failures | checksum
+_last_failure | blk_read_time | blk_write_time | session_time | active_time | id
+le_in_transaction_time | sessions | sessions_abandoned | sessions_fatal | sessio
+ns_killed | stats_reset 
+-------+-------------+-------------+-------------+---------------+-----------+--
+--------+--------------+-------------+--------------+-------------+-------------
++-----------+------------+------------+-----------+-------------------+---------
+--------------+---------------+----------------+--------------+-------------+---
+-----------------------+----------+--------------------+----------------+-------
+----------+-------------
+     0 |             |           0 |           0 |             0 |        10 |  
+    268 |           93 |          62 |            0 |           0 |           0 
+|         0 |          0 |          0 |         0 |                   |         
+              |             0 |              0 |            0 |           0 |   
+                     0 |        0 |                  0 |              0 |       
+        0 | 
+     5 | postgres    |           0 |           0 |             0 |         0 |  
+      0 |            0 |           0 |            0 |           0 |           0 
+|         0 |          0 |          0 |         0 |                   |         
+              |             0 |              0 |            0 |           0 |   
+                     0 |        0 |                  0 |              0 |       
+        0 | 
+ 16388 | laboratorio |           0 |           0 |             0 |         0 |  
+      0 |            0 |           0 |            0 |           0 |           0 
+|         0 |          0 |          0 |         0 |                   |         
+              |             0 |              0 |            0 |           0 |   
+                     0 |        0 |                  0 |              0 |       
+        0 | 
+     1 | template1   |           0 |           0 |             0 |         0 |  
+      0 |            0 |           0 |            0 |           0 |           0 
+|         0 |          0 |          0 |         0 |                   |         
+              |             0 |              0 |            0 |           0 |   
+                     0 |        0 |                  0 |              0 |       
+        0 | 
+     4 | template0   |           0 |           0 |             0 |         0 |  
+      0 |            0 |           0 |            0 |           0 |           0 
+|         0 |          0 |          0 |         0 |                   |         
+              |             0 |              0 |            0 |           0 |   
+                     0 |        0 |                  0 |              0 |       
+        0 | 
+ 24577 | appdb       |           1 |          35 |             0 |       143 |  
+   2959 |        14551 |        1210 |            0 |           0 |           0 
+|         0 |          0 |          0 |         0 |                   |         
+              |             0 |              0 |   685406.248 |      46.745 |   
+                     0 |        1 |                  0 |              0 |       
+        0 | 
+(6 linhas)
+
+appdb=# 
+
+```text
+
+   
