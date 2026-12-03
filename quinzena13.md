@@ -1496,6 +1496,172 @@ ns_killed | stats_reset
 
 appdb=# 
 
-```text
+```
 
+8. Consultando pg_stat_user_tables
    
+```text
+appdb=# SELECT * FROM pg_stat_user_tables;
+ relid | schemaname | relname | seq_scan | last_seq_scan | seq_tup_read | idx_sc
+an | last_idx_scan | idx_tup_fetch | n_tup_ins | n_tup_upd | n_tup_del | n_tup_h
+ot_upd | n_tup_newpage_upd | n_live_tup | n_dead_tup | n_mod_since_analyze | n_i
+ns_since_vacuum | last_vacuum | last_autovacuum | last_analyze | last_autoanalyz
+e | vacuum_count | autovacuum_count | analyze_count | autoanalyze_count 
+-------+------------+---------+----------+---------------+--------------+-------
+---+---------------+---------------+-----------+-----------+-----------+--------
+-------+-------------------+------------+------------+---------------------+----
+----------------+-------------+-----------------+--------------+----------------
+--+--------------+------------------+---------------+-------------------
+ 24580 | app        | pessoas |        0 |               |            0 |       
+ 0 |               |             0 |         0 |         0 |         0 |        
+     0 |                 0 |          0 |          0 |                   0 |    
+              0 |             |                 |              |                
+  |            0 |                0 |             0 |                 0
+(1 linha)
+
+appdb=# 
+
+   ```
+
+10.Consultando pg_stat_user_indexes
+
+```text
+appdb=# SELECT * FROM pg_stat_user_indexes;
+ relid | indexrelid | schemaname | relname |     indexrelname     | idx_scan | l
+ast_idx_scan | idx_tup_read | idx_tup_fetch 
+-------+------------+------------+---------+----------------------+----------+--
+-------------+--------------+---------------
+ 24580 |      24585 | app        | pessoas | pessoas_pkey         |        0 |  
+             |            0 |             0
+ 24580 |      24587 | app        | pessoas | pessoas_email_unique |        0 |  
+             |            0 |             0
+(2 linhas)
+
+appdb=# 
+
+   ```
+
+11. Consultando pg_stat_io
+
+ ```text
+
+
+appdb=# SELECT * FROM pg_stat_io;
+    backend_type     |    object     |  context  | reads | read_time | writes | 
+write_time | writebacks | writeback_time | extends | extend_time | op_bytes | hi
+ts | evictions | reuses | fsyncs | fsync_time |          stats_reset          
+---------------------+---------------+-----------+-------+-----------+--------+-
+-----------+------------+----------------+---------+-------------+----------+---
+---+-----------+--------+--------+------------+-------------------------------
+ client backend      | relation      | bulkread  |     0 |         0 |      0 | 
+         0 |          0 |              0 |         |             |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ client backend      | relation      | bulkwrite |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ client backend      | relation      | normal    |   196 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 | 26
+13 |         0 |        |      0 |          0 | 2026-12-03 16:08:39.763678-03
+ client backend      | relation      | vacuum    |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ client backend      | temp relation | normal    |     0 |         0 |      0 | 
+         0 |            |                |       0 |           0 |     8192 |   
+ 0 |         0 |        |        |            | 2026-12-03 16:08:39.763678-03
+ autovacuum launcher | relation      | bulkread  |     0 |         0 |      0 | 
+         0 |          0 |              0 |         |             |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ autovacuum launcher | relation      | normal    |     0 |         0 |      0 | 
+         0 |          0 |              0 |         |             |     8192 |   
+ 0 |         0 |        |      0 |          0 | 2026-12-03 16:08:39.763678-03
+ autovacuum worker   | relation      | bulkread  |     0 |         0 |      0 | 
+         0 |          0 |              0 |         |             |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ autovacuum worker   | relation      | normal    |     2 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 | 20
+91 |         0 |        |      0 |          0 | 2026-12-03 16:08:39.763678-03
+ autovacuum worker   | relation      | vacuum    |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ background worker   | relation      | bulkread  |     0 |         0 |      0 | 
+         0 |          0 |              0 |         |             |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ background worker   | relation      | bulkwrite |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ background worker   | relation      | normal    |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |        |      0 |          0 | 2026-12-03 16:08:39.763678-03
+ background worker   | relation      | vacuum    |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ background worker   | temp relation | normal    |     0 |         0 |      0 | 
+         0 |            |                |       0 |           0 |     8192 |   
+ 0 |         0 |        |        |            | 2026-12-03 16:08:39.763678-03
+ walsender           | relation      | bulkread  |     0 |         0 |      0 | 
+         0 |          0 |              0 |         |             |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ walsender           | relation      | bulkwrite |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ walsender           | relation      | normal    |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |        |      0 |          0 | 2026-12-03 16:08:39.763678-03
+ walsender           | relation      | vacuum    |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ walsender           | temp relation | normal    |     0 |         0 |      0 | 
+         0 |            |                |       0 |           0 |     8192 |   
+ 0 |         0 |        |        |            | 2026-12-03 16:08:39.763678-03
+ slotsync worker     | relation      | bulkread  |     0 |         0 |      0 | 
+         0 |          0 |              0 |         |             |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ slotsync worker     | relation      | bulkwrite |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ slotsync worker     | relation      | normal    |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |        |      0 |          0 | 2026-12-03 16:08:39.763678-03
+ slotsync worker     | relation      | vacuum    |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ slotsync worker     | temp relation | normal    |     0 |         0 |      0 | 
+         0 |            |                |       0 |           0 |     8192 |   
+ 0 |         0 |        |        |            | 2026-12-03 16:08:39.763678-03
+ standalone backend  | relation      | bulkread  |     0 |         0 |      0 | 
+         0 |          0 |              0 |         |             |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ standalone backend  | relation      | bulkwrite |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ standalone backend  | relation      | normal    |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |        |      0 |          0 | 2026-12-03 16:08:39.763678-03
+ standalone backend  | relation      | vacuum    |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ background writer   | relation      | normal    |       |           |      0 | 
+         0 |          0 |              0 |         |             |     8192 |   
+   |           |        |      0 |          0 | 2026-12-03 16:08:39.763678-03
+ checkpointer        | relation      | normal    |       |           |      0 | 
+         0 |          0 |              0 |         |             |     8192 |   
+   |           |        |      0 |          0 | 2026-12-03 16:08:39.763678-03
+ startup             | relation      | bulkread  |     0 |         0 |      0 | 
+         0 |          0 |              0 |         |             |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ startup             | relation      | bulkwrite |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ startup             | relation      | normal    |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |        |      0 |          0 | 2026-12-03 16:08:39.763678-03
+ startup             | relation      | vacuum    |     0 |         0 |      0 | 
+         0 |          0 |              0 |       0 |           0 |     8192 |   
+ 0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+(35 linhas)
+
+appdb=# 
+
+```
+
+11. 
