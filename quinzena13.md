@@ -1314,8 +1314,9 @@ A distribuição abaixo é uma referência. Se uma atividade exigir mais pesquis
 
 1. Verificando o serviço PostgreSQL
 
+```text
 
-'''text
+
 [wsantos@localhost ~]$ su
 Senha: 
 [root@localhost wsantos]# systemctl status postgresql-17
@@ -1342,4 +1343,5 @@ dez 03 16:08:38 localhost.localdomain postgres[975]: 2026-12-03 16:08:38.181 -0>
 dez 03 16:08:38 localhost.localdomain postgres[975]: 2026-12-03 16:08:38.181 -0>
 dez 03 16:08:39 localhost.localdomain systemd[1]: Started PostgreSQL 17 databas>
 lines 1-22/22 (END)
-'''
+
+```
