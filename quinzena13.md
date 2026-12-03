@@ -1664,7 +1664,8 @@ appdb=#
 
 ```
 
-11. Importante
+12. Importante
+
 
 a. Qual é a finalidade de cada view?
 - pg_stat_activity: acompanhar sessões, conexões e consultas em execução.
@@ -1673,18 +1674,22 @@ a. Qual é a finalidade de cada view?
 - pg_stat_user_indexes: acompanhar a utilização dos índices.
 - pg_stat_io: acompanhar operações de entrada e saída do PostgreSQL.
 
+
   
 b. Que tipo de informação cada view disponibiliza?
 
 Informações sobre conexões, consultas, transações, operações nas tabelas, utilização de índices e operações de leitura e escrita.
 
+
 c. Qual a diferença entre estatísticas da instância e estatísticas de uma tabela?
 
 As estatísticas da instância permitem acompanhar o comportamento geral do servidor ou de seus bancos e processos. As estatísticas de tabela permitem observar o comportamento de tabelas específicas.
 
+
 d. Como essas informações ajudam o administrador?
 
 Permitem identificar consultas demoradas, acompanhar conexões, investigar possíveis gargalos, verificar a utilização dos índices e observar operações de leitura e escrita.
+
 
 e. Existem diferenças entre estatísticas coletadas e dados efetivamente armazenados?
 
