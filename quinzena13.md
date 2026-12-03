@@ -279,14 +279,14 @@ As views administrativas apresentam informações sobre a atividade e o comporta
 
 ## Checklist
 
-- [ ] Views administrativas pesquisadas.
-- [ ] `pg_stat_activity` consultada.
-- [ ] `pg_stat_database` consultada.
-- [ ] `pg_stat_user_tables` consultada.
-- [ ] `pg_stat_user_indexes` consultada.
-- [ ] `pg_stat_io` pesquisada.
-- [ ] Diferenças entre as informações compreendidas.
-- [ ] Diário de bordo atualizado.
+- [x] Views administrativas pesquisadas.
+- [x] `pg_stat_activity` consultada.
+- [x] `pg_stat_database` consultada.
+- [x] `pg_stat_user_tables` consultada.
+- [x] `pg_stat_user_indexes` consultada.
+- [x] `pg_stat_io` pesquisada.
+- [x] Diferenças entre as informações compreendidas.
+- [x] Diário de bordo atualizado.
 
 ---
 
@@ -1664,4 +1664,28 @@ appdb=#
 
 ```
 
-11. 
+11. Importante
+
+a. Qual é a finalidade de cada view?
+- pg_stat_activity: acompanhar sessões, conexões e consultas em execução.
+- pg_stat_database: acompanhar estatísticas gerais de cada banco.
+- pg_stat_user_tables: acompanhar operações e estatísticas das tabelas dos usuários.
+- pg_stat_user_indexes: acompanhar a utilização dos índices.
+- pg_stat_io: acompanhar operações de entrada e saída do PostgreSQL.
+
+  
+b. Que tipo de informação cada view disponibiliza?
+
+Informações sobre conexões, consultas, transações, operações nas tabelas, utilização de índices e operações de leitura e escrita.
+
+c. Qual a diferença entre estatísticas da instância e estatísticas de uma tabela?
+
+As estatísticas da instância permitem acompanhar o comportamento geral do servidor ou de seus bancos e processos. As estatísticas de tabela permitem observar o comportamento de tabelas específicas.
+
+d. Como essas informações ajudam o administrador?
+
+Permitem identificar consultas demoradas, acompanhar conexões, investigar possíveis gargalos, verificar a utilização dos índices e observar operações de leitura e escrita.
+
+e. Existem diferenças entre estatísticas coletadas e dados efetivamente armazenados?
+
+Sim. Os dados armazenados são os registros reais das tabelas. As estatísticas são informações coletadas pelo PostgreSQL para auxiliar o monitoramento e podem ser acumuladas, estimadas ou apresentar algum atraso em relação à atividade real.
