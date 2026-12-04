@@ -2103,7 +2103,7 @@ postgres=#
 idle in transaction
 
 
-O PostgreSQL identifica que existe uma transação iniciada, mas que naquele instante nenhuma consulta está sendo executada.
+O PostgreSQL identificou que existia uma transação iniciada, mas que naquele instante nenhuma consulta está sendo executada.
 
 Isso pode ser prejudicial quando mantido por muito tempo, pois pode reter bloqueios e impedir a limpeza de versões antigas de registros.
 
@@ -2122,6 +2122,8 @@ Transação encerrada.
 
 No terminal 2 após o COMMIT;
 
+```text
+
 postgres=# SELECT
     pid,
     usename,
@@ -2136,6 +2138,7 @@ WHERE state = 'idle in transaction';
 (0 linha)
 
 postgres=# 
+```
 
 Transação encerrada, por isso em nova consulta o status mudou 'idle in transaction' (0 linha).
 
