@@ -1949,3 +1949,193 @@ AS tempo_execucao dá um nome ao resultado.
 
 
 
+6. Teste com duas sessões simultaneamente.
+
+Abrindo o Terminal 2 – Sessão B
+
+```text
+[wsantos@localhost ~]$ su
+Senha: 
+[root@localhost wsantos]# 
+
+```
+
+
+6.1 Executando uma consulta demorada na sessão A
+
+
+```text
+
+postgres=# SELECT pg_sleep(60);
+
+
+```
+
+
+O que é pg_sleep(60)?
+
+É uma função do PostgreSQL que faz a execução aguardar 60 segundos.
+
+
+6.2 Monitorando a sessão A pelo Terminal B
+
+```text
+
+[root@localhost wsantos]# sudo -u postgres psql
+psql (17.11)
+Digite "help" para obter ajuda.
+
+postgres=# SELECT
+    pid,
+    usename,
+    datname,
+    application_name,
+    state,
+    query_start,
+    now() - query_start AS tempo_execucao,
+    query
+FROM pg_stat_activity
+WHERE state = 'active'
+AND pid <> pg_backend_pid();
+ pid | usename | datname | application_name | state | query_start | tempo_execuc
+ao | query 
+-----+---------+---------+------------------+-------+-------------+-------------
+---+-------
+(0 linha)
+
+postgres=# 
+
+
+
+```
+
+6.3 Investigando sessões ociosas
+
+Terminal 1
+```text
+postgres=# SELECT 1;
+ ?column? 
+----------
+        1
+(1 linha)
+
+postgres=# 
+
+```
+Terminal 2
+
+```text
+
+
+postgres=# SELECT
+    pid,
+    usename,
+    datname,
+    state,
+    state_change,
+    query
+FROM pg_stat_activity
+WHERE state = 'idle';
+ pid  | usename  | datname  | state |         state_change          |   query   
+------+----------+----------+-------+-------------------------------+-----------
+ 3742 | postgres | postgres | idle  | 2026-12-04 15:57:42.980586-03 | SELECT 1;
+(1 linha)
+
+postgres=# 
+
+```
+
+
+Sessão A como idle.
+
+Isso demonstra que uma conexão pode permanecer aberta sem estar executando consultas.
+
+
+6.4 Investigando o estado idle in transaction
+
+
+No Terminal 1
+
+```text
+postgres=# BEGIN;
+BEGIN
+postgres=*# 
+```
+
+
+```text
+
+postgres=*# SELECT 1;
+ ?column? 
+----------
+        1
+(1 linha)
+
+postgres=*# 
+
+```
+
+
+No Terminal 2
+
+```text
+postgres=# SELECT
+    pid,
+    usename,
+    datname,
+    state,
+    state_change,
+    query
+FROM pg_stat_activity
+WHERE state = 'idle in transaction';
+ pid  | usename  | datname  |        state        |         state_change        
+  |   query   
+------+----------+----------+---------------------+-----------------------------
+--+-----------
+ 3742 | postgres | postgres | idle in transaction | 2026-12-04 16:04:05.125443-0
+3 | SELECT 1;
+(1 linha)
+
+postgres=# 
+
+
+```
+idle in transaction
+
+
+O PostgreSQL identifica que existe uma transação iniciada, mas que naquele instante nenhuma consulta está sendo executada.
+
+Isso pode ser prejudicial quando mantido por muito tempo, pois pode reter bloqueios e impedir a limpeza de versões antigas de registros.
+
+
+
+No terminal 1
+
+
+```text
+
+postgres=*# COMMIT;
+COMMIT
+postgres=# 
+```
+Transação encerrada.
+
+No terminal 2 após o COMMIT;
+
+postgres=# SELECT
+    pid,
+    usename,
+    datname,
+    state,
+    state_change,
+    query
+FROM pg_stat_activity
+WHERE state = 'idle in transaction';
+ pid | usename | datname | state | state_change | query 
+-----+---------+---------+-------+--------------+-------
+(0 linha)
+
+postgres=# 
+
+Transação encerrada, por isso em nova consulta o status mudou 'idle in transaction' (0 linha).
+
