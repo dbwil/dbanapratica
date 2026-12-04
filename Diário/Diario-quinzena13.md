@@ -77,3 +77,119 @@ A atividade permitiu conhecer as principais ferramentas de monitoramento e compr
 - https://www.postgresql.org/docs/18/monitoring.html
 - https://www.postgresql.org/docs/18/monitoring-stats.html
 
+
+
+# Atividade 2 – Monitorando conexões e consultas
+
+**Data:** 03/12/2026
+**Ambiente:** Rocky Linux  
+**Banco de dados:** PostgreSQL 17.11  
+**Ferramenta:** psql  
+**View utilizada:** pg_stat_activity
+
+### 1. Objetivo
+
+Investigar o comportamento das conexões e consultas de uma instância PostgreSQL em funcionamento, identificando usuários conectados, databases acessados, quantidade de sessões, estados das conexões e tempo de execução das consultas.
+
+### 2. Atividades realizadas
+
+Foram executadas consultas utilizando a view `pg_stat_activity` para identificar:
+
+- PID dos processos.
+- Usuários conectados.
+- Databases acessados.
+- Aplicações conectadas.
+- Estados das sessões.
+- Horário de início das consultas.
+- Tempo decorrido das consultas.
+
+Também foram utilizadas as funções `COUNT()`, `DISTINCT`, `GROUP BY` e `now()`.
+
+### 3. Resultados encontrados
+
+A primeira investigação retornou seis registros na view `pg_stat_activity`, incluindo processos internos do PostgreSQL.
+
+O usuário identificado nas conexões de cliente foi `postgres`, utilizando o database `postgres`.
+
+Na consulta de contagem, foram encontrados seis registros.
+
+Na investigação dos estados, foi identificada uma sessão `active` e cinco registros com estado nulo.
+
+### 4. Experimentos com duas sessões
+
+Foram abertos dois terminais independentes utilizando o comando `sudo -u postgres psql`.
+
+**Experimento 1 – Consulta demorada**
+
+Foi utilizada a função `SELECT pg_sleep(60)` para simular uma consulta com duração de 60 segundos.
+
+**Experimento 2 – Sessão ociosa**
+
+Após a execução das consultas, foi identificada a sessão de PID 3742 no estado `idle`, demonstrando que uma conexão pode permanecer aberta sem executar consultas.
+
+**Experimento 3 – Transação aberta**
+
+Foi executado `BEGIN`, seguido de `SELECT 1`, mantendo a transação aberta.
+
+O Terminal 2 identificou corretamente a sessão como `idle in transaction`.
+
+**Experimento 4 – Encerramento da transação**
+
+Foi executado `COMMIT`, encerrando a transação. Na consulta seguinte, não foram encontradas sessões em estado `idle in transaction`.
+
+### 5. Respostas às questões
+
+1. Qual é a diferença entre uma sessão ativa e uma sessão ociosa?
+
+Uma sessão ativa (active) está executando uma consulta no PostgreSQL. Já uma sessão ociosa (idle) permanece conectada ao banco de dados, mas está aguardando uma nova solicitação.
+
+
+2. O que significa uma sessão estar em estado idle in transaction?
+
+Significa que uma transação foi iniciada, mas não existe uma consulta sendo executada naquele momento. A transação continua aberta, aguardando uma operação como COMMIT ou ROLLBACK.
+
+
+3. Como identificar há quanto tempo uma consulta está em execução?
+
+Utilizando o campo query_start da view pg_stat_activity e calculando a diferença entre o horário atual e o início da consulta:
+
+```text
+
+SELECT
+    pid,
+    now() - query_start AS tempo_execucao
+FROM pg_stat_activity
+WHERE state = 'active';
+
+```
+
+
+4. Como identificar o usuário e o database associados a uma sessão?
+
+Utilizando os campos usename e datname:
+
+```text
+SELECT
+    pid,
+    usename,
+    datname
+FROM pg_stat_activity;
+
+
+```
+
+5. Todas as conexões abertas estão necessariamente executando consultas?
+
+Não. Uma conexão pode permanecer aberta sem executar consultas. Nesse caso, ela normalmente apresenta o estado idle. Também pode estar em idle in transaction, quando existe uma transação aberta sem atividade naquele instante.
+
+### 6. Dificuldades encontradas
+
+Neste momento, minha maior dificuldade está em memorizar os comandos, pois são muitas informações e diferentes instruções. Porém, já consegui compreender como eles funcionam e qual é a finalidade de cada um durante a execução. Ainda preciso praticar para ganhar mais familiaridade e segurança na utilização dos comandos.
+
+### 7. Conclusão
+
+A atividade permitiu compreender como monitorar conexões e consultas utilizando a view `pg_stat_activity`.
+
+Foi possível identificar sessões, usuários, databases e estados de conexão, além de compreender a diferença entre sessões ativas, ociosas e transações abertas.
+
+Também foi possível observar na prática como o PostgreSQL registra as informações das sessões e como essas informações podem auxiliar na administração e no diagnóstico de um banco de dados.
