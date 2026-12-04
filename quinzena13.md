@@ -2145,6 +2145,10 @@ Transação encerrada, por isso em nova consulta o status mudou 'idle in transac
 
 
 
+
+
+
+
 1. Qual é a diferença entre uma sessão ativa e uma sessão ociosa?
 
 Uma sessão ativa (active) está executando uma consulta no PostgreSQL. Já uma sessão ociosa (idle) permanece conectada ao banco de dados, mas está aguardando uma nova solicitação.
