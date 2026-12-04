@@ -1694,3 +1694,22 @@ Permitem identificar consultas demoradas, acompanhar conexões, investigar poss�
 e. Existem diferenças entre estatísticas coletadas e dados efetivamente armazenados?
 
 Sim. Os dados armazenados são os registros reais das tabelas. As estatísticas são informações coletadas pelo PostgreSQL para auxiliar o monitoramento e podem ser acumuladas, estimadas ou apresentar algum atraso em relação à atividade real.
+
+
+
+
+# Atividade 2 - Monitorando conexões e consultas
+
+
+1. Acessando o PostgreSQL
+
+   ```text
+   [root@localhost wsantos]# sudo -u postgres psql
+psql (17.11)
+Digite "help" para obter ajuda.
+
+   ```
+
+2 Investigando as sessões conectadas
+
+   
