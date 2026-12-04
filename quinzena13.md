@@ -1808,3 +1808,144 @@ postgres=#
 
 
 ```
+
+3. Identificando consultas em execução
+
+```text
+
+postgres=# SELECT
+    pid,
+    usename,
+    datname,
+    state,
+    query
+FROM pg_stat_activity
+WHERE state = 'active';
+ pid  | usename  | datname  | state  |          query          
+------+----------+----------+--------+-------------------------
+ 3742 | postgres | postgres | active | SELECT                 +
+      |          |          |        |     pid,               +
+      |          |          |        |     usename,           +
+      |          |          |        |     datname,           +
+      |          |          |        |     state,             +
+      |          |          |        |     query              +
+      |          |          |        | FROM pg_stat_activity  +
+      |          |          |        | WHERE state = 'active';
+(1 linha)
+
+postgres=# 
+
+
+```text
+
+
+4. Identificando o horário de início das consultas
+
+```text
+
+
+postgres=# SELECT
+    pid,
+    usename,
+    datname,
+    state,
+    query_start,
+    query
+FROM pg_stat_activity
+WHERE state = 'active';
+ pid  | usename  | datname  | state  |          query_start          |          
+query          
+------+----------+----------+--------+-------------------------------+----------
+---------------
+ 3742 | postgres | postgres | active | 2026-12-04 15:36:25.696698-03 | SELECT   
+              +
+      |          |          |        |                               |     pid, 
+              +
+      |          |          |        |                               |     usena
+me,           +
+      |          |          |        |                               |     datna
+me,           +
+      |          |          |        |                               |     state
+,             +
+      |          |          |        |                               |     query
+_start,       +
+      |          |          |        |                               |     query
+              +
+      |          |          |        |                               | FROM pg_s
+tat_activity  +
+      |          |          |        |                               | WHERE sta
+te = 'active';
+(1 linha)
+
+postgres=# 
+
+
+```
+
+O campo query_start informa quando a consulta atual começou.
+
+
+5. Calculando o tempo de execução
+
+
+```text
+
+
+postgres=# SELECT
+    pid,
+    usename,
+    datname,
+    state,
+    query_start,
+    now() - query_start AS tempo_execucao,
+    query
+FROM pg_stat_activity
+WHERE state = 'active';
+ pid  | usename  | datname  | state  |          query_start          | tempo_exe
+cucao |                   query                    
+------+----------+----------+--------+-------------------------------+----------
+------+--------------------------------------------
+ 3742 | postgres | postgres | active | 2026-12-04 15:38:35.453561-03 | 00:00:00 
+      | SELECT                                    +
+      |          |          |        |                               |          
+      |     pid,                                  +
+      |          |          |        |                               |          
+      |     usename,                              +
+      |          |          |        |                               |          
+      |     datname,                              +
+      |          |          |        |                               |          
+      |     state,                                +
+      |          |          |        |                               |          
+      |     query_start,                          +
+      |          |          |        |                               |          
+      |     now() - query_start AS tempo_execucao,+
+      |          |          |        |                               |          
+      |     query                                 +
+      |          |          |        |                               |          
+      | FROM pg_stat_activity                     +
+      |          |          |        |                               |          
+      | WHERE state = 'active';
+(1 linha)
+
+postgres=# 
+
+
+```
+
+
+now() retorna a data e a hora atuais no início da transação.
+
+
+
+query_start informa quando a consulta começou.
+
+
+
+now() - query_start calcula o tempo decorrido.
+
+
+
+AS tempo_execucao dá um nome ao resultado.
+
+
+
