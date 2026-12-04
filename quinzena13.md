@@ -2142,3 +2142,48 @@ postgres=#
 
 Transação encerrada, por isso em nova consulta o status mudou 'idle in transaction' (0 linha).
 
+
+
+
+1. Qual é a diferença entre uma sessão ativa e uma sessão ociosa?
+
+Uma sessão ativa (active) está executando uma consulta no PostgreSQL. Já uma sessão ociosa (idle) permanece conectada ao banco de dados, mas está aguardando uma nova solicitação.
+
+
+2. O que significa uma sessão estar em estado idle in transaction?
+
+Significa que uma transação foi iniciada, mas não existe uma consulta sendo executada naquele momento. A transação continua aberta, aguardando uma operação como COMMIT ou ROLLBACK.
+
+
+3. Como identificar há quanto tempo uma consulta está em execução?
+
+Utilizando o campo query_start da view pg_stat_activity e calculando a diferença entre o horário atual e o início da consulta:
+
+```text
+
+SELECT
+    pid,
+    now() - query_start AS tempo_execucao
+FROM pg_stat_activity
+WHERE state = 'active';
+
+```
+
+
+4. Como identificar o usuário e o database associados a uma sessão?
+
+Utilizando os campos usename e datname:
+
+```text
+SELECT
+    pid,
+    usename,
+    datname
+FROM pg_stat_activity;
+
+
+```
+
+5. Todas as conexões abertas estão necessariamente executando consultas?
+
+Não. Uma conexão pode permanecer aberta sem executar consultas. Nesse caso, ela normalmente apresenta o estado idle. Também pode estar em idle in transaction, quando existe uma transação aberta sem atividade naquele instante.
