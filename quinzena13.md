@@ -1712,4 +1712,99 @@ Digite "help" para obter ajuda.
 
 2 Investigando as sessões conectadas
 
-   
+   ```text
+postgres=# SELECT
+    pid,
+    usename,
+    datname,
+    application_name,
+    state
+FROM pg_stat_activity;
+ pid  | usename  | datname  | application_name | state  
+------+----------+----------+------------------+--------
+ 3742 | postgres | postgres | psql             | active
+ 1048 |          |          |                  | 
+ 1049 | postgres |          |                  | 
+ 1040 |          |          |                  | 
+ 1047 |          |          |                  | 
+ 1041 |          |          |                  | 
+(6 linhas)
+
+postgres=#
+
+```
+
+
+2.1 Identificando os usuários conectados
+
+
+   ```text
+postgres=# SELECT DISTINCT usename
+FROM pg_stat_activity;
+ usename  
+----------
+ 
+ postgres
+(2 linhas)
+
+postgres=# 
+
+
+   ```
+
+O DISTINCT evita que o mesmo usuário apareça repetidamente.
+
+
+2.2 Identificando os databases acessados
+
+
+```text
+postgres=# SELECT DISTINCT datname
+FROM pg_stat_activity;
+ datname  
+----------
+ 
+ postgres
+(2 linhas)
+
+postgres=#
+
+```
+
+
+2.3 Contando a quantidade de sessões
+
+
+```text
+
+postgres=# SELECT COUNT(*) AS total_sessoes
+FROM pg_stat_activity;
+ total_sessoes 
+---------------
+             6
+(1 linha)
+
+postgres=# 
+
+
+```
+
+
+2.4 Identificando sessões por estado
+
+```text
+postgres=# SELECT
+    state,
+    COUNT(*) AS quantidade
+FROM pg_stat_activity
+GROUP BY state;
+ state  | quantidade 
+--------+------------
+        |          5
+ active |          1
+(2 linhas)
+
+postgres=# 
+
+
+```
