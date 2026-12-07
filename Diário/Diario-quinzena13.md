@@ -1,6 +1,6 @@
 # Quinzena 13 — Atividade 1: Conhecendo as ferramentas de monitoramento do PostgreSQL
 
-**Data:** 03/12/2026
+
 
 **Ambiente:** Rocky Linux — PostgreSQL 17.11
 
@@ -81,7 +81,7 @@ A atividade permitiu conhecer as principais ferramentas de monitoramento e compr
 
 # Atividade 2 – Monitorando conexões e consultas
 
-**Data:** 03/12/2026
+
 **Ambiente:** Rocky Linux  
 **Banco de dados:** PostgreSQL 17.11  
 **Ferramenta:** psql  
@@ -193,3 +193,61 @@ A atividade permitiu compreender como monitorar conexões e consultas utilizando
 Foi possível identificar sessões, usuários, databases e estados de conexão, além de compreender a diferença entre sessões ativas, ociosas e transações abertas.
 
 Também foi possível observar na prática como o PostgreSQL registra as informações das sessões e como essas informações podem auxiliar na administração e no diagnóstico de um banco de dados.
+
+
+Vamos atualizar o diário de bordo da **Atividade 3**, registrando a data de hoje, 07/12/2026, e descrevendo o que você realmente executou e aprendeu.
+
+# Diário de Bordo – PostgreSQL
+
+
+**Quinzena:** 13\
+**Atividade 3:** Identificando consultas demoradas e bloqueios\
+**Sistema operacional:** Rocky Linux\
+**Banco de dados:** appdb\
+**Versão do PostgreSQL:** 17.11
+
+### 1. Atividades realizadas
+
+Nesta atividade, pratiquei a identificação de consultas em execução e o monitoramento de bloqueios no PostgreSQL.
+
+Utilizei a view `pg_stat_activity` para consultar as sessões ativas, identificar os processos por meio do PID e verificar o tempo de execução das consultas utilizando `now() - query_start`.
+
+Também investiguei eventos de espera e conheci melhor as informações apresentadas pela view `pg_locks` e pela função `pg_blocking_pids()`.
+
+Na parte prática, abri duas sessões independentes do PostgreSQL. Na primeira, iniciei uma transação utilizando `BEGIN` e apliquei um bloqueio exclusivo na tabela `app.pessoas` com `ACCESS EXCLUSIVE MODE`.
+
+Na segunda sessão, executei um comando `SELECT` na mesma tabela e observei que a consulta ficou aguardando a liberação do recurso.
+
+### 2. Resultados obtidos
+
+Consegui identificar que:
+
+- O PID 8460 era responsável por manter o bloqueio da tabela.
+- O PID 9199 estava aguardando a liberação do recurso.
+- A função `pg_blocking_pids()` identificou corretamente a sessão responsável pelo bloqueio.
+- A view `pg_locks` mostrou que o bloqueio `AccessExclusiveLock` havia sido concedido, enquanto o `AccessShareLock` da segunda sessão ainda estava aguardando.
+
+Após executar o comando `ROLLBACK` na primeira sessão, o bloqueio foi liberado e a consulta da segunda sessão conseguiu ser concluída normalmente, retornando os registros da tabela.
+
+### 3. Conhecimentos adquiridos
+
+Aprendi a diferenciar uma consulta demorada de uma consulta bloqueada.
+
+Entendi que o PostgreSQL permite várias sessões trabalhando simultaneamente, mas determinadas operações podem impedir temporariamente que outras sessões acessem os mesmos recursos.
+
+Também compreendi a importância de identificar o processo responsável pelo bloqueio e acompanhar as transações para evitar problemas de desempenho no banco de dados.
+
+### 4. Dificuldades encontradas
+
+A principal dificuldade foi compreender a relação entre as duas sessões e interpretar os resultados apresentados pelas views administrativas, principalmente os diferentes modos de bloqueio e a coluna `granted`.
+
+Durante a execução prática, consegui entender melhor como uma sessão pode impedir temporariamente a execução de outra consulta e como identificar essa situação utilizando os recursos de monitoramento do PostgreSQL.
+
+### 5. Conclusão
+
+A atividade foi importante para compreender melhor o funcionamento das transações, dos bloqueios e da concorrência no PostgreSQL.
+
+Consegui reproduzir um bloqueio na prática, identificar a sessão responsável, localizar a sessão que estava aguardando e verificar como a liberação da transação permite que as demais operações continuem normalmente.
+
+Percebi que o monitoramento é fundamental para identificar problemas e manter o bom funcionamento de um banco de dados.
+
