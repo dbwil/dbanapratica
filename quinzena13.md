@@ -2473,6 +2473,34 @@ Essa consulta permite observar:
 - Qual sessão está aguardando.
 - Qual PID está causando o bloqueio.
 
+PID 8460
+Responsável pelo bloqueio
+
+- Estado: active
+- Bloqueio: AccessExclusiveLock
+- Mantinha o bloqueio da tabela app.pessoas.
+
+  PID 9199
+Sessão aguardando
+
+- Estado: active
+- Evento: Lock
+- Espera: relation
+- Bloqueado por: {8460}
+
+
+Observndo esta parte do resultado:
+
+```text
+
+9199 | postgres | active | Lock | relation | {8460}
+
+```
+
+O PostgreSQL informou que o processo 9199 estava aguardando um recurso mantido pelo processo 8460.
+
+
+
 
 b. No terminal 1 - Investigar os bloqueios diretamente:
 
@@ -2504,8 +2532,19 @@ appdb=*#
 - granted: indica se o bloqueio foi concedido.
 - tabela: identifica a tabela envolvida.
 
-  
+Interpretando o resultado:
+
+PID 8460 – AccessExclusiveLock
+
+Conseguiu obter o bloqueio exclusivo da tabela.
+
+PID 9199 – AccessShareLock
+
+Precisava obter um bloqueio de leitura para executar o SELECT, mas não conseguiu porque o primeiro processo mantinha um bloqueio incompatível.
 Se granted for true, o bloqueio foi concedido. Se for false, a sessão está aguardando a concessão do bloqueio.
+
+
+
 
 
 
