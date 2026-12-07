@@ -2362,6 +2362,10 @@ LOCK TABLE
 appdb=*#
 
 ```
+Por que utilizei ACCESS EXCLUSIVE?
+
+Porque esse modo de bloqueio impede até mesmo a leitura normal da tabela por outras sessões enquanto estiver mantido.
+
 
 4.2 Terminal 2 – Sessão que ficará aguardando
 
@@ -2385,5 +2389,6 @@ appdb=# SELECT * FROM app.pessoas;
 
 ```
 
+A consulta fica aguardando porque a primeira sessão mantém um bloqueio incompatível com a leitura.
 
    
