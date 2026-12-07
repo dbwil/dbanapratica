@@ -2392,3 +2392,89 @@ appdb=# SELECT * FROM app.pessoas;
 A consulta fica aguardando porque a primeira sessão mantém um bloqueio incompatível com a leitura.
 
    
+5. Investigando quem está bloqueando
+   
+
+ a.  No terminal 1
+
+```text
+
+   appdb=*# SELECT
+    pid,
+    usename,
+    state,
+    wait_event_type,
+    wait_event,
+    pg_blocking_pids(pid) AS bloqueado_por,
+    query
+FROM pg_stat_activity
+WHERE datname = 'appdb';
+ pid  | usename  | state  | wait_event_type | wait_event | bloqueado_por |      
+              query                    
+------+----------+--------+-----------------+------------+---------------+------
+---------------------------------------
+ 8460 | postgres | active |                 |            | {}            | SELEC
+T                                     +
+      |          |        |                 |            |               |     p
+id,                                   +
+      |          |        |                 |            |               |     u
+sename,                               +
+      |          |        |                 |            |               |     s
+tate,                                 +
+      |          |        |                 |            |               |     w
+ait_event_type,                       +
+      |          |        |                 |            |               |     w
+ait_event,                            +
+      |          |        |                 |            |               |     p
+g_blocking_pids(pid) AS bloqueado_por,+
+      |          |        |                 |            |               |     q
+uery                                  +
+      |          |        |                 |            |               | FROM 
+pg_stat_activity                      +
+      |          |        |                 |            |               | WHERE
+ datname = 'appdb';
+ 9199 | postgres | active | Lock            | relation   | {8460}        | SELEC
+T * FROM app.pessoas;
+(2 linhas)
+
+appdb=*# 
+
+```
+Essa consulta permite observar:
+- Qual PID está executando a operação.
+- Qual sessão está aguardando.
+- Qual PID está causando o bloqueio.
+
+
+b. No terminal 1 - Investigar os bloqueios diretamente:
+
+```text
+appdb=*# SELECT
+    l.pid,
+    a.usename,
+    l.locktype,
+    l.mode,
+    l.granted,
+    l.relation::regclass AS tabela
+FROM pg_locks l
+LEFT JOIN pg_stat_activity a
+    ON a.pid = l.pid
+WHERE l.relation = 'app.pessoas'::regclass;
+ pid  | usename  | locktype |        mode         | granted |   tabela    
+------+----------+----------+---------------------+---------+-------------
+ 8460 | postgres | relation | AccessExclusiveLock | t       | app.pessoas
+ 9199 | postgres | relation | AccessShareLock     | f       | app.pessoas
+(2 linhas)
+
+appdb=*# 
+
+```
+
+- pid: processo responsável pelo bloqueio.
+- locktype: tipo de recurso bloqueado.
+- mode: modalidade do bloqueio.
+- granted: indica se o bloqueio foi concedido.
+- tabela: identifica a tabela envolvida.
+
+  
+Se granted for true, o bloqueio foi concedido. Se for false, a sessão está aguardando a concessão do bloqueio.
