@@ -197,7 +197,9 @@ Também foi possível observar na prática como o PostgreSQL registra as informa
 
 Vamos atualizar o diário de bordo da **Atividade 3**, registrando a data de hoje, 07/12/2026, e descrevendo o que você realmente executou e aprendeu.
 
-# Diário de Bordo – PostgreSQL
+
+# Diário de Bordo – Atividade 3 - Identificando consultas demoradas e bloqueios
+
 
 
 **Quinzena:** 13\
