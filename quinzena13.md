@@ -2591,3 +2591,26 @@ FROM pg_stat_activity
 ```
 
 
+
+
+**1. Qual sessão está aguardando?**
+
+A sessão com PID 9199 estava aguardando a liberação do bloqueio da tabela `app.pessoas`, pois precisava executar uma consulta SELECT.
+
+**2. Qual sessão está mantendo o bloqueio?**
+
+A sessão com PID 8460 estava mantendo o bloqueio, utilizando o modo `AccessExclusiveLock`.
+
+**3. Como identificar a relação entre as duas sessões?**
+
+Utilizando a função `pg_blocking_pids(pid)` em conjunto com a view `pg_stat_activity`. No exercício, a função retornou o PID 8460 como responsável pelo bloqueio da sessão 9199.
+
+Também utilizei a view `pg_locks` para verificar os tipos de bloqueios e identificar se eles haviam sido concedidos.
+
+**4. O que acontece quando a transação responsável pelo bloqueio é encerrada?**
+
+Quando executei o comando ROLLBACK no Terminal 1, a transação foi encerrada e o bloqueio foi liberado. Com isso, a consulta que estava aguardando no Terminal 2 conseguiu ser executada normalmente.
+
+**5. Por que transações abertas por muito tempo podem prejudicar o funcionamento do banco?**
+
+Porque podem manter bloqueios por períodos prolongados, impedindo que outras sessões executem determinadas operações. Isso pode provocar consultas bloqueadas, lentidão e acúmulo de sessões aguardando a liberação dos recursos.
