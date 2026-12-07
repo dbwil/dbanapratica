@@ -2312,3 +2312,29 @@ Subtraindo o horário em que a consulta começou do horário atual.
 O resultado apresenta o tempo decorrido desde o início da consulta.
 
 SQL: now() - query_start
+
+
+
+3. Identificando esperas.Procurando sessões que estão aguardando algum evento.
+
+```text
+appdb=# SELECT
+    pid,
+    state,
+    wait_event_type,
+    wait_event,
+    query
+FROM pg_stat_activity
+WHERE wait_event IS NOT NULL;
+ pid  | state | wait_event_type |     wait_event      | query 
+------+-------+-----------------+---------------------+-------
+ 1048 |       | Activity        | AutovacuumMain      | 
+ 1049 |       | Activity        | LogicalLauncherMain | 
+ 1040 |       | Activity        | CheckpointerMain    | 
+ 1047 |       | Activity        | WalWriterMain       | 
+ 1041 |       | Activity        | BgwriterHibernate   | 
+(5 linhas)
+
+appdb=#
+
+```
