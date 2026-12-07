@@ -2264,3 +2264,51 @@ query: apresenta a consulta executada.
 
 
 query_start: informa quando a consulta começou.
+
+
+
+
+2. Calculando o tempo de execução
+
+
+
+```text
+appdb=# SELECT
+    pid,
+    usename,
+    state,
+    now() - query_start AS tempo_execucao,
+    query
+FROM pg_stat_activity
+WHERE state = 'active';
+ pid  | usename  | state  | tempo_execucao |                   query            
+        
+------+----------+--------+----------------+------------------------------------
+--------
+ 8460 | postgres | active | 00:00:00       | SELECT                             
+       +
+      |          |        |                |     pid,                           
+       +
+      |          |        |                |     usename,                       
+       +
+      |          |        |                |     state,                         
+       +
+      |          |        |                |     now() - query_start AS tempo_ex
+ecucao,+
+      |          |        |                |     query                          
+       +
+      |          |        |                | FROM pg_stat_activity              
+       +
+      |          |        |                | WHERE state = 'active';
+(1 linha)
+
+appdb=# 
+
+
+```
+
+Subtraindo o horário em que a consulta começou do horário atual.
+
+O resultado apresenta o tempo decorrido desde o início da consulta.
+
+SQL: now() - query_start
