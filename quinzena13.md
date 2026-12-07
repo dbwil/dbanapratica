@@ -2346,3 +2346,44 @@ Exemplo:
 - Client: aguardando comunicação com o cliente.
 
   
+4. Criando um bloqueio
+
+   Abrir dois terminais independentes.
+
+4.1 Terminal 1 – Sessão responsável pelo bloqueio
+
+```text
+appdb=# BEGIN;
+
+LOCK TABLE app.pessoas
+IN ACCESS EXCLUSIVE MODE;
+BEGIN
+LOCK TABLE
+appdb=*#
+
+```
+
+4.2 Terminal 2 – Sessão que ficará aguardando
+
+a. Abrindo o terminal 2 e acessando o PostgreSQL
+
+```text
+[wsantos@localhost ~]$ psql -h localhost -U postgres -d appdb
+Senha para o usuário postgres: 
+psql (17.11)
+Digite "help" para obter ajuda.
+
+appdb=#
+
+```
+
+b. Executando um comando SQL no terminal 2
+
+```text
+
+appdb=# SELECT * FROM app.pessoas;
+
+```
+
+
+   
