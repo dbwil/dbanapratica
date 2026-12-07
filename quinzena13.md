@@ -2243,27 +2243,27 @@ tart
 
 ```
 
-pid: identifica o processo.
+- pid: identifica o processo.
 
 
 
-usename: mostra o usuário conectado.
+- usename: mostra o usuário conectado.
 
 
 
-datname: informa o banco utilizado.
+- datname: informa o banco utilizado.
 
 
 
-state: mostra a situação da sessão.
+- state: mostra a situação da sessão.
 
 
 
-query: apresenta a consulta executada.
+- query: apresenta a consulta executada.
 
 
 
-query_start: informa quando a consulta começou.
+- query_start: informa quando a consulta começou.
 
 
 
@@ -2338,3 +2338,11 @@ WHERE wait_event IS NOT NULL;
 appdb=#
 
 ```
+
+
+Exemplo:
+- Lock: aguardando um bloqueio.
+- IO: aguardando uma operação de entrada ou saída.
+- Client: aguardando comunicação com o cliente.
+
+  
