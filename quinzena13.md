@@ -375,14 +375,14 @@ Pesquise também a função `now()` e como calcular o tempo decorrido de uma con
 
 ## Checklist
 
-- [ ] Sessões consultadas.
-- [ ] Usuários conectados identificados.
-- [ ] Databases identificados.
-- [ ] Sessões ativas identificadas.
-- [ ] Sessões ociosas identificadas.
-- [ ] Consultas em execução observadas.
-- [ ] Tempo de execução investigado.
-- [ ] Diário de bordo atualizado.
+- [x] Sessões consultadas.
+- [x] Usuários conectados identificados.
+- [x] Databases identificados.
+- [x] Sessões ativas identificadas.
+- [x] Sessões ociosas identificadas.
+- [x] Consultas em execução observadas.
+- [x] Tempo de execução investigado.
+- [x] Diário de bordo atualizado.
 
 ---
 
@@ -479,15 +479,15 @@ Investigue os dois cenários.
 
 ## Checklist
 
-- [ ] Consultas demoradas pesquisadas.
-- [ ] Duas sessões abertas.
-- [ ] Bloqueio reproduzido.
-- [ ] Sessão bloqueada identificada.
-- [ ] Sessão responsável pelo bloqueio identificada.
-- [ ] `pg_locks` pesquisada.
-- [ ] `pg_blocking_pids()` pesquisada.
-- [ ] Transações encerradas corretamente.
-- [ ] Diário de bordo atualizado.
+- [x] Consultas demoradas pesquisadas.
+- [x] Duas sessões abertas.
+- [x] Bloqueio reproduzido.
+- [x] Sessão bloqueada identificada.
+- [x] Sessão responsável pelo bloqueio identificada.
+- [x] `pg_locks` pesquisada.
+- [x] `pg_blocking_pids()` pesquisada.
+- [x] Transações encerradas corretamente.
+- [x] Diário de bordo atualizado.
 
 ---
 
@@ -2191,3 +2191,76 @@ FROM pg_stat_activity;
 5. Todas as conexões abertas estão necessariamente executando consultas?
 
 Não. Uma conexão pode permanecer aberta sem executar consultas. Nesse caso, ela normalmente apresenta o estado idle. Também pode estar em idle in transaction, quando existe uma transação aberta sem atividade naquele instante.
+
+
+# Atividade 3 - Identificando consultas demoradas e bloqueios
+
+
+1. Identificando consultas em execução
+
+1.1 Abrindo o terminal e acessando o PostgreSQL
+   
+```text
+[root@localhost wsantos]# su
+[root@localhost wsantos]# su - postgres
+[postgres@localhost ~]$ psql -d appdb
+psql (17.11)
+Digite "help" para obter ajuda.
+appdb=# 
+
+
+```
+
+1.2 Filtrando somente as sessões que estão executando consultas naquele momento.
+
+
+```text
+appdb=# SELECT
+    pid,
+    usename,
+    datname,
+    state,
+    query,
+    query_start
+FROM pg_stat_activity
+WHERE state = 'active';
+ pid  | usename  | datname | state  |          query          |          query_s
+tart          
+------+----------+---------+--------+-------------------------+-----------------
+--------------
+ 8460 | postgres | appdb   | active | SELECT                 +| 2026-12-07 12:11
+:15.740938-03
+      |          |         |        |     pid,               +| 
+      |          |         |        |     usename,           +| 
+      |          |         |        |     datname,           +| 
+      |          |         |        |     state,             +| 
+      |          |         |        |     query,             +| 
+      |          |         |        |     query_start        +| 
+      |          |         |        | FROM pg_stat_activity  +| 
+      |          |         |        | WHERE state = 'active'; | 
+(1 linha)
+
+
+```
+
+pid: identifica o processo.
+
+
+
+usename: mostra o usuário conectado.
+
+
+
+datname: informa o banco utilizado.
+
+
+
+state: mostra a situação da sessão.
+
+
+
+query: apresenta a consulta executada.
+
+
+
+query_start: informa quando a consulta começou.
