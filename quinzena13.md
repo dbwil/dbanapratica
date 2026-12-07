@@ -1836,7 +1836,7 @@ WHERE state = 'active';
 postgres=# 
 
 
-```text
+```
 
 
 4. Identificando o horário de início das consultas
@@ -2242,6 +2242,20 @@ tart
 
 
 ```
+PID 8460: identificador da sua sessão.
+
+
+
+Usuário postgres: usuário conectado.
+
+
+
+Banco appdb: banco utilizado.
+
+
+
+Estado active: havia uma consulta sendo executada.
+
 
 - pid: identifica o processo.
 
@@ -2307,6 +2321,14 @@ appdb=#
 
 ```
 
+Resultado:
+
+pid  | state  | tempo_execucao
+8460 | active | 00:00:00
+
+Isso indica que a consulta estava sendo executada há menos de um segundo.
+
+
 Subtraindo o horário em que a consulta começou do horário atual.
 
 O resultado apresenta o tempo decorrido desde o início da consulta.
@@ -2338,7 +2360,13 @@ WHERE wait_event IS NOT NULL;
 appdb=#
 
 ```
-
+Cinco processos internos do PostgreSQL:
+- AutovacuumMain
+- LogicalLauncherMain
+- CheckpointerMain
+- WalWriterMain
+- BgwriterHibernate
+Todos apresentaram eventos do tipo Activity.
 
 Exemplo:
 - Lock: aguardando um bloqueio.
@@ -2478,3 +2506,70 @@ appdb=*#
 
   
 Se granted for true, o bloqueio foi concedido. Se for false, a sessão está aguardando a concessão do bloqueio.
+
+
+
+6. Encerrando a transação e liberando o bloqueio.
+
+a. Terminal 1
+
+```text
+
+appdb=*# ROLLBACK;
+ROLLBACK
+appdb=#
+
+```
+
+Isso encerra a transação e libera o bloqueio.
+
+
+b.  Terminal 2 - A consulta que estava aguardando continuo e terminou.
+
+```text
+appdb=# SELECT * FROM app.pessoas;
+SELECT
+    pid,
+    usename,
+    state,
+    wait_event_type,
+    wait_event,
+    pg_blocking_pids(pid) AS bloqueado_por,
+    query
+FROM pg_stat_activity
+ id |      nome      |          email           | data_nascimento 
+----+----------------+--------------------------+-----------------
+  2 | Maria Teste    | joao.teste@email.com     | 1992-05-10
+  1 | Outro João     | outro.joao@email.com     | 1991-02-02
+  7 | Bruno Silva    | bruno.silva@email.com    | 1988-07-22
+  8 | Carla Oliveira | carla.oliveira@email.com | 2000-11-05
+  9 | Daniel Santos  | daniel.santos@email.com  | 1992-01-30
+  6 | Ana Souza      | ana.souza.novo@email.com | 1995-03-15
+ 15 | Teste Operador | teste.operador@email.com | 1990-01-01
+(7 linhas)
+
+appdb=# SELECT * FROM app.pessoas;
+SELECT
+    pid,
+    usename,
+    state,
+    wait_event_type,
+    wait_event,
+    pg_blocking_pids(pid) AS bloqueado_por,
+    query
+FROM pg_stat_activity
+ id |      nome      |          email           | data_nascimento 
+----+----------------+--------------------------+-----------------
+  2 | Maria Teste    | joao.teste@email.com     | 1992-05-10
+  1 | Outro João     | outro.joao@email.com     | 1991-02-02
+  7 | Bruno Silva    | bruno.silva@email.com    | 1988-07-22
+  8 | Carla Oliveira | carla.oliveira@email.com | 2000-11-05
+  9 | Daniel Santos  | daniel.santos@email.com  | 1992-01-30
+  6 | Ana Souza      | ana.souza.novo@email.com | 1995-03-15
+ 15 | Teste Operador | teste.operador@email.com | 1990-01-01
+(7 linhas)
+
+
+```
+
+
