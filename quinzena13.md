@@ -2772,3 +2772,86 @@ generate_series(1, 200): função nativa do PostgreSQL que cria uma lista virtua
  AS n: dá o apelido n para essa coluna de números gerados, permitindo usá-la lá em cima em 'Cliente ' || n.
 
 ;: encerra a instrução SQL.
+
+
+
+b. Confirindo os registros:
+
+
+```text
+appdb=# SELECT COUNT(*) FROM app.mvcc_teste;
+ count 
+-------
+   200
+(1 linha)
+
+appdb=# 
+
+
+```
+
+5. Realizando operações de UPDATE
+
+a. Atualizando 100 registros:
+
+```text
+
+appdb=# UPDATE app.mvcc_teste
+SET cidade = 'Niterói'
+WHERE id <= 100;
+UPDATE 100
+appdb=# 
+
+```
+
+b. Conferindo
+
+```text
+appdb=# SELECT
+    COUNT(*) AS total,
+    COUNT(*) FILTER (WHERE cidade = 'Niterói') AS atualizados,
+    COUNT(*) FILTER (WHERE cidade = 'Rio de Janeiro') AS nao_atualizados
+FROM app.mvcc_teste;
+ total | atualizados | nao_atualizados 
+-------+-------------+-----------------
+   200 |         100 |             100
+(1 linha)
+
+appdb=# 
+
+```
+O PostgreSQL criou novas versões para os 100 registros atualizados.
+
+
+6. Realizando operações de DELETE
+
+a.Realizando a operação
+
+```text
+ appdb=# DELETE FROM app.mvcc_teste
+WHERE id BETWEEN 151 AND 200;
+DELETE 50
+appdb=#
+
+```
+
+
+b, Conferindo
+
+```text
+appdb=# SELECT COUNT(*) FROM app.mvcc_teste;
+ count 
+-------
+   150
+(1 linha)
+
+appdb=#
+
+```
+
+7. Consultando as estatísticas após as operações
+
+```text
+
+
+ 
