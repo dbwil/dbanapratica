@@ -2614,3 +2614,71 @@ Quando executei o comando ROLLBACK no Terminal 1, a transação foi encerrada e 
 **5. Por que transações abertas por muito tempo podem prejudicar o funcionamento do banco?**
 
 Porque podem manter bloqueios por períodos prolongados, impedindo que outras sessões executem determinadas operações. Isso pode provocar consultas bloqueadas, lentidão e acúmulo de sessões aguardando a liberação dos recursos.
+
+
+
+# Atividade 4 - Entendendo MVCC e as tuplas mortas,
+
+
+1.Acessando o PostgreSQL e conferindo se estou no banco correto
+
+```text
+[postgres@localhost ~]$ psql -d appdb
+psql (17.11)
+Digite "help" para obter ajuda.
+
+appdb=# SELECT current_database();
+ current_database 
+------------------
+ appdb
+(1 linha)
+
+appdb=# 
+
+
+```
+
+2. Criando a tabela de testes
+ 
+ a. Criando a tabela
+```text
+
+   appdb=# CREATE TABLE app.mvcc_teste (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100),
+    cidade VARCHAR(100)
+);
+CREATE TABLE
+appdb=# 
+
+```
+O que estou criando?
+- id: identificador automático.
+- nome: nome do registro.
+- cidade: cidade do registro.
+
+
+
+b. Confirmando a criação:
+
+```text
+
+appdb=# \d app.mvcc_teste
+                                         Tabela "app.mvcc_teste"
+ Coluna |          Tipo          | Ordenação | Pode ser nulo |                  
+ Padrão                   
+--------+------------------------+-----------+---------------+------------------
+--------------------------
+ id     | integer                |           | not null      | nextval('app.mvcc
+_teste_id_seq'::regclass)
+ nome   | character varying(100) |           |               | 
+ cidade | character varying(100) |           |               | 
+Índices:
+    "mvcc_teste_pkey" PRIMARY KEY, btree (id)
+
+appdb=# 
+
+
+```
+
+3.
