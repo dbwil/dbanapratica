@@ -253,3 +253,68 @@ Consegui reproduzir um bloqueio na prática, identificar a sessão responsável,
 
 Percebi que o monitoramento é fundamental para identificar problemas e manter o bom funcionamento de um banco de dados.
 
+
+
+# Atividade 4 – Entendendo MVCC e as tuplas mortas
+
+
+
+### 1. Objetivo
+
+Compreender o funcionamento do MVCC no PostgreSQL, investigar como o banco trabalha com diferentes versões de registros e entender o surgimento das tuplas mortas e sua relação com o VACUUM.
+
+### 2. Atividades realizadas
+
+- Acessei o banco de dados `appdb`, utilizando o PostgreSQL 17.11.
+- Criei a tabela `app.mvcc_teste` para realizar os experimentos.
+- Consultei as estatísticas iniciais utilizando `pg_stat_user_tables`.
+- Realizei a inserção de 200 registros utilizando INSERT.
+- Atualizei 100 registros utilizando UPDATE.
+- Excluí 50 registros utilizando DELETE.
+- Consultei novamente as estatísticas da tabela.
+- Identifiquei 50 tuplas mortas nas estatísticas.
+- Executei `VACUUM (VERBOSE, ANALYZE)` para realizar a manutenção.
+- Consultei as estatísticas após o VACUUM e identifiquei que o número estimado de tuplas mortas passou para zero.
+
+### 3. Resultados obtidos
+
+| Operação | Resultado |
+|---|---:|
+| Registros inseridos | 200 |
+| Registros atualizados | 100 |
+| Registros excluídos | 50 |
+| Registros restantes | 150 |
+| Tuplas mortas antes do VACUUM | 50 |
+| Tuplas mortas depois do VACUUM | 0 |
+
+Também identifiquei que o contador de autovacuum já apresentava uma execução automática anterior à manutenção manual.
+
+### 4. Conhecimentos adquiridos
+
+Compreendi que o PostgreSQL utiliza MVCC (Multi-Version Concurrency Control) para controlar o acesso simultâneo aos dados, mantendo diferentes versões dos registros conforme as necessidades das transações.
+
+Aprendi que uma operação de UPDATE cria uma nova versão da tupla, enquanto a versão anterior pode permanecer armazenada até não ser mais necessária.
+
+Também entendi que o DELETE não remove imediatamente os dados do armazenamento físico, mas marca a versão correspondente como excluída.
+
+Durante os testes, observei a presença de tuplas mortas por meio da visão `pg_stat_user_tables`.
+
+Após executar o VACUUM, observei que a estimativa de tuplas mortas passou de 50 para zero, demonstrando a importância desse mecanismo para a manutenção das tabelas.
+
+### 5. Dificuldades encontradas
+
+A principal dificuldade foi compreender como o PostgreSQL trabalha com diferentes versões dos registros e por que uma atualização ou exclusão não significa necessariamente a remoção física imediata dos dados.
+
+Também precisei compreender a diferença entre tuplas vivas, tuplas mortas e os contadores de manutenção apresentados em `pg_stat_user_tables`.
+
+Outro ponto importante foi entender que o autovacuum pode realizar manutenções automaticamente, influenciando os resultados observados durante os experimentos.
+
+### 6. Conclusão
+
+A atividade permitiu compreender melhor o funcionamento interno do PostgreSQL e a importância do MVCC para o controle de concorrência.
+
+Na prática, consegui observar o comportamento das operações de INSERT, UPDATE e DELETE, identificar tuplas mortas e verificar a atuação do VACUUM.
+
+Concluí que o MVCC e o VACUUM trabalham de maneira complementar: enquanto o MVCC controla as diferentes versões dos registros e sua visibilidade para as transações, o VACUUM realiza a manutenção das versões que não são mais necessárias.
+
+Essa experiência ajudou a compreender melhor os mecanismos de manutenção e administração de bancos de dados PostgreSQL.
