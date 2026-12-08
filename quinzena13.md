@@ -2681,4 +2681,42 @@ appdb=#
 
 ```
 
-3.
+3. Consultando as estatísticas iniciais
+
+   ```text
+appdb=# SELECT
+    relname,
+    n_live_tup,
+    n_dead_tup,
+    n_tup_ins,
+    n_tup_upd,
+    n_tup_del,
+    vacuum_count,
+    autovacuum_count
+FROM pg_stat_user_tables
+WHERE schemaname = 'app'
+AND relname = 'mvcc_teste';
+  relname   | n_live_tup | n_dead_tup | n_tup_ins | n_tup_upd | n_tup_del | vacu
+um_count | autovacuum_count 
+------------+------------+------------+-----------+-----------+-----------+-----
+---------+------------------
+ mvcc_teste |          0 |          0 |         0 |         0 |         0 |     
+       0 |                0
+(1 linha)
+
+appdb=# 
+
+```
+
+
+- Coluna	Significado
+- relname	Nome da tabela
+- n_live_tup	Estimativa de tuplas vivas
+- n_dead_tup	Estimativa de tuplas mortas
+- n_tup_ins	Quantidade de inserções
+- n_tup_upd	Quantidade de atualizações
+- n_tup_del	Quantidade de exclusões
+- vacuum_count	Quantidade de VACUUM manuais
+- autovacuum_count	Quantidade de VACUUM automáticos
+
+4.
