@@ -573,14 +573,14 @@ Procure entender esse comportamento antes de estudar o VACUUM.
 
 ## Checklist
 
-- [ ] MVCC pesquisado.
-- [ ] Funcionamento das transações compreendido.
-- [ ] Comportamento do UPDATE investigado.
-- [ ] Comportamento do DELETE investigado.
-- [ ] Conceito de tuplas mortas compreendido.
-- [ ] Tabela de testes criada.
-- [ ] Estatísticas observadas.
-- [ ] Diário de bordo atualizado.
+- [x] MVCC pesquisado.
+- [x] Funcionamento das transações compreendido.
+- [x] Comportamento do UPDATE investigado.
+- [x] Comportamento do DELETE investigado.
+- [x] Conceito de tuplas mortas compreendido.
+- [x] Tabela de testes criada.
+- [x] Estatísticas observadas.
+- [x] Diário de bordo atualizado.
 
 ---
 
