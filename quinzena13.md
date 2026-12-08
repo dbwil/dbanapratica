@@ -2719,4 +2719,53 @@ appdb=#
 - vacuum_count	Quantidade de VACUUM manuais
 - autovacuum_count	Quantidade de VACUUM automáticos
 
-4.
+4. Realizando operações de INSERT
+
+a. inserindo 200 registros
+
+```text
+
+appdb=# INSERT INTO app.mvcc_teste (nome, cidade)
+SELECT
+    'Cliente ' || n,
+    'Rio de Janeiro'
+FROM generate_series(1, 200) AS n;
+INSERT 0 200
+appdb=# 
+
+
+```
+
+O que significa cada parte
+
+    INSERT INTO app.mvcc_teste (nome, cidade)
+
+        INSERT INTO: comando para inserir novos registros.
+
+        app.mvcc_teste: indica que a tabela mvcc_teste está dentro do schema app.
+
+        (nome, cidade): define quais colunas vão receber os valores (se houver uma coluna id automática, como SERIAL ou IDENTITY, o banco preenche sozinho).
+
+    SELECT ...
+
+        Em vez de escrever 200 comandos VALUES (...) na mão, você usa um SELECT para gerar os dados que serão inseridos na tabela.
+
+    'Cliente ' || n
+
+        'Cliente ': texto fixo (note o espaço no final para não ficar grudado).
+
+        ||: operador de concatenação no PostgreSQL (junta texto com número/texto).
+
+        n: o número gerado a cada linha. Na linha 1 vira 'Cliente 1', na linha 2 vira 'Cliente 2', e assim por diante.
+
+    'Rio de Janeiro'
+
+        Valor fixo que será repetido na coluna cidade para todas as 200 linhas geradas.
+
+    FROM generate_series(1, 200) AS n;
+
+        generate_series(1, 200): função nativa do PostgreSQL que cria uma lista virtual de números inteiros começando em 1 e terminando em 200 (200 linhas no total).
+
+        AS n: dá o apelido n para essa coluna de números gerados, permitindo usá-la lá em cima em 'Cliente ' || n.
+
+        ;: encerra a instrução SQL.
