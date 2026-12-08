@@ -318,3 +318,32 @@ Na prática, consegui observar o comportamento das operações de INSERT, UPDATE
 Concluí que o MVCC e o VACUUM trabalham de maneira complementar: enquanto o MVCC controla as diferentes versões dos registros e sua visibilidade para as transações, o VACUUM realiza a manutenção das versões que não são mais necessárias.
 
 Essa experiência ajudou a compreender melhor os mecanismos de manutenção e administração de bancos de dados PostgreSQL.
+
+
+1. O que significa MVCC?
+
+MVCC significa Multi-Version Concurrency Control, ou Controle de Concorrência Multiversão. É um mecanismo que permite ao PostgreSQL controlar o acesso simultâneo aos dados utilizando diferentes versões dos registros.
+
+2. Por que o PostgreSQL mantém diferentes versões de registros?
+
+Para permitir que várias transações consultem e modifiquem os dados simultaneamente, mantendo a consistência e respeitando as regras de visibilidade de cada transação.
+
+3. O que acontece internamente quando um registro é atualizado?
+
+O PostgreSQL cria uma nova versão da tupla com as informações atualizadas. A versão anterior permanece armazenada até não ser mais necessária para nenhuma transação.
+
+4. O que acontece quando um registro é excluído?
+
+O PostgreSQL marca a versão do registro como excluída. Sua remoção física não acontece imediatamente, pois pode ser necessária para transações que ainda tenham permissão para visualizar aquela versão.
+
+5. O que são tuplas mortas?
+
+São versões antigas de registros que não são mais necessárias para atender às regras de visibilidade das transações.
+
+6. Por que essas tuplas precisam ser tratadas?
+
+Porque ocupam espaço de armazenamento e, quando acumuladas, podem prejudicar o desempenho das consultas e aumentar o espaço utilizado pelas tabelas.
+
+7. Qual é a relação entre MVCC e VACUUM?
+
+O MVCC permite o armazenamento de diferentes versões dos registros. O VACUUM realiza a manutenção dessas versões, identificando e removendo aquelas que já não são necessárias, disponibilizando o espaço para reutilização.
