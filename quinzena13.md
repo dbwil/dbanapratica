@@ -2851,7 +2851,219 @@ appdb=#
 
 7. Consultando as estatísticas após as operações
 
+a. Observando as informações da tabela
+
 ```text
 
+appdb=# SELECT
+    relname,
+    n_live_tup,
+    n_dead_tup,
+    n_tup_ins,
+    n_tup_upd,
+    n_tup_del,
+    vacuum_count,
+    autovacuum_count
+FROM pg_stat_user_tables
+WHERE schemaname = 'app'
+AND relname = 'mvcc_teste';
+  relname   | n_live_tup | n_dead_tup | n_tup_ins | n_tup_upd | n_tup_del | vacu
+um_count | autovacuum_count 
+------------+------------+------------+-----------+-----------+-----------+-----
+---------+------------------
+ mvcc_teste |        150 |         50 |       200 |       100 |        50 |     
+       0 |                1
+(1 linha)
 
+appdb=# 
+
+ ```
+
+
+b. Solicitando uma atualização das estatísticas de atividade
+
+
+```text
+appdb=# SELECT pg_stat_clear_snapshot();
+ pg_stat_clear_snapshot 
+------------------------
  
+(1 linha)
+
+appdb=#
+
+```
+
+
+c. Executando novamente a consulta anterior
+
+
+```text
+appdb=# SELECT
+    relname,
+    n_live_tup,
+    n_dead_tup,
+    n_tup_ins,
+    n_tup_upd,
+    n_tup_del,
+    vacuum_count,
+    autovacuum_count
+FROM pg_stat_user_tables
+WHERE schemaname = 'app'
+AND relname = 'mvcc_teste';
+  relname   | n_live_tup | n_dead_tup | n_tup_ins | n_tup_upd | n_tup_del | vacu
+um_count | autovacuum_count 
+------------+------------+------------+-----------+-----------+-----------+-----
+---------+------------------
+ mvcc_teste |        150 |         50 |       200 |       100 |        50 |     
+       0 |                1
+(1 linha)
+
+appdb=# 
+
+```
+
+8. Executando VACUUM
+
+
+```text
+appdb=# VACUUM (VERBOSE, ANALYZE) app.mvcc_teste;
+INFO:  limpeza "appdb.app.mvcc_teste"
+INFO:  terminada a limpeza de "appdb.app.mvcc_teste": varreduras de índice: 1
+páginas: 0 removidas, 3 restantes, 3 varridas (100.00% do total)
+tuplas: 0 removidas, 150 permanecem, 0 estão mortas, mas ainda não são removíveis
+ponto limite removível: 814, que tinha 0 XIDs antigos quando a operação terminou
+congeladas: 0 páginas da tabela (0.00% do total) tiveram 0 tuplas congeladas
+varredura de índice necessária: 1 páginas da tabela (33.33% do total) tiveram 50 identificadores de itens mortos removidos
+índice "mvcc_teste_pkey": páginas: 2 no total, 0 excluídas recentemente, 0 excluídas no momento, 0 reutilizáveis
+taxa média de leitura: 0.000 MB/s, taxa média de escrita: 2.037 MB/s
+uso de buffer: 33 acertos, 0 erros, 5 sujos
+uso do WAL: 5 registros, 4 imagens de página inteira, 21677 bytes
+uso do sistema: CPU: usuário: 0.00 s, sistema: 0.00 s, decorrido: 0.02 s
+INFO:  analisando "app.mvcc_teste"
+INFO:  "mvcc_teste": varridas 3 de 3 páginas, contendo 150 linhas ativas e 0 linhas mortas; 150 linhas na amostra, total estimado de linhas 150
+VACUUM
+appdb=# 
+
+
+```
+O que esse comando faz?
+- VACUUM: identifica versões antigas que já podem ser removidas e disponibiliza espaço para reutilização.
+- VERBOSE: apresenta informações detalhadas da operação.
+- ANALYZE: atualiza as estatísticas utilizadas pelo planejador de consultas.
+
+  
+9. Consultando as estatísticas depois do VACUUM
+
+
+```text
+appdb=# SELECT
+    relname,
+    n_live_tup,
+    n_dead_tup,
+    n_tup_ins,
+    n_tup_upd,
+    n_tup_del,
+    vacuum_count,
+    autovacuum_count
+FROM pg_stat_user_tables
+WHERE schemaname = 'app'
+AND relname = 'mvcc_teste';
+  relname   | n_live_tup | n_dead_tup | n_tup_ins | n_tup_upd | n_tup_del | vacu
+um_count | autovacuum_count 
+------------+------------+------------+-----------+-----------+-----------+-----
+---------+------------------
+ mvcc_teste |        150 |          0 |       200 |       100 |        50 |     
+       1 |                1
+(1 linha)
+
+appdb=# 
+
+
+```
+
+
+
+
+- 200 inserções contabilizadas.
+- 100 atualizações contabilizadas.
+- 50 exclusões contabilizadas.
+- 150 registros vivos.
+- Redução das tuplas mortas após o VACUUM.
+- Atualização do contador de VACUUM manual.
+
+10. Conferindo os registros finais
+
+a. 1º Conferência
+
+```text
+
+appdb=# SELECT *
+FROM app.mvcc_teste
+ORDER BY id
+LIMIT 10;
+ id |    nome    | cidade  
+----+------------+---------
+  1 | Cliente 1  | Niterói
+  2 | Cliente 2  | Niterói
+  3 | Cliente 3  | Niterói
+  4 | Cliente 4  | Niterói
+  5 | Cliente 5  | Niterói
+  6 | Cliente 6  | Niterói
+  7 | Cliente 7  | Niterói
+  8 | Cliente 8  | Niterói
+  9 | Cliente 9  | Niterói
+ 10 | Cliente 10 | Niterói
+(10 linhas)
+
+appdb=# 
+
+```
+
+
+b. 2º Conferência
+
+
+```text
+appdb=# SELECT
+    COUNT(*) AS total_registros,
+    COUNT(*) FILTER (WHERE cidade = 'Niterói') AS clientes_niteroi,
+    COUNT(*) FILTER (WHERE cidade = 'Rio de Janeiro') AS clientes_rio
+FROM app.mvcc_teste;
+ total_registros | clientes_niteroi | clientes_rio 
+-----------------+------------------+--------------
+             150 |              100 |           50
+(1 linha)
+
+appdb=# 
+
+```
+
+
+1. O que significa MVCC?
+
+MVCC significa Multi-Version Concurrency Control, ou Controle de Concorrência Multiversão. É um mecanismo que permite ao PostgreSQL controlar o acesso simultâneo aos dados utilizando diferentes versões dos registros.
+
+2. Por que o PostgreSQL mantém diferentes versões de registros?
+
+Para permitir que várias transações consultem e modifiquem os dados simultaneamente, mantendo a consistência e respeitando as regras de visibilidade de cada transação.
+
+3. O que acontece internamente quando um registro é atualizado?
+
+O PostgreSQL cria uma nova versão da tupla com as informações atualizadas. A versão anterior permanece armazenada até não ser mais necessária para nenhuma transação.
+
+4. O que acontece quando um registro é excluído?
+
+O PostgreSQL marca a versão do registro como excluída. Sua remoção física não acontece imediatamente, pois pode ser necessária para transações que ainda tenham permissão para visualizar aquela versão.
+
+5. O que são tuplas mortas?
+
+São versões antigas de registros que não são mais necessárias para atender às regras de visibilidade das transações.
+
+6. Por que essas tuplas precisam ser tratadas?
+
+Porque ocupam espaço de armazenamento e, quando acumuladas, podem prejudicar o desempenho das consultas e aumentar o espaço utilizado pelas tabelas.
+
+7. Qual é a relação entre MVCC e VACUUM?
+
+O MVCC permite o armazenamento de diferentes versões dos registros. O VACUUM realiza a manutenção dessas versões, identificando e removendo aquelas que já não são necessárias, disponibilizando o espaço para reutilização.
