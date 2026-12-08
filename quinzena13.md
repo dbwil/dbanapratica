@@ -2733,39 +2733,42 @@ FROM generate_series(1, 200) AS n;
 INSERT 0 200
 appdb=# 
 
-
 ```
 
-O que significa cada parte
 
-    INSERT INTO app.mvcc_teste (nome, cidade)
 
-        INSERT INTO: comando para inserir novos registros.
+### O que significa cada parte
 
-        app.mvcc_teste: indica que a tabela mvcc_teste está dentro do schema app.
 
-        (nome, cidade): define quais colunas vão receber os valores (se houver uma coluna id automática, como SERIAL ou IDENTITY, o banco preenche sozinho).
 
-    SELECT ...
+INSERT INTO app.mvcc_teste (nome, cidade)
 
-        Em vez de escrever 200 comandos VALUES (...) na mão, você usa um SELECT para gerar os dados que serão inseridos na tabela.
+INSERT INTO: comando para inserir novos registros.
 
-    'Cliente ' || n
+app.mvcc_teste: indica que a tabela mvcc_teste está dentro do schema app.
 
-        'Cliente ': texto fixo (note o espaço no final para não ficar grudado).
+(nome, cidade): define quais colunas vão receber os valores (se houver uma coluna id automática, como SERIAL ou IDENTITY, o banco preenche sozinho).
 
-        ||: operador de concatenação no PostgreSQL (junta texto com número/texto).
+SELECT ...
 
-        n: o número gerado a cada linha. Na linha 1 vira 'Cliente 1', na linha 2 vira 'Cliente 2', e assim por diante.
+Em vez de escrever 200 comandos VALUES (...) na mão, você usa um SELECT para gerar os dados que serão inseridos na tabela.
 
-    'Rio de Janeiro'
+'Cliente ' || n
 
-        Valor fixo que será repetido na coluna cidade para todas as 200 linhas geradas.
+'Cliente ': texto fixo (note o espaço no final para não ficar grudado).
 
-    FROM generate_series(1, 200) AS n;
+||: operador de concatenação no PostgreSQL (junta texto com número/texto).
 
-        generate_series(1, 200): função nativa do PostgreSQL que cria uma lista virtual de números inteiros começando em 1 e terminando em 200 (200 linhas no total).
+n: o número gerado a cada linha. Na linha 1 vira 'Cliente 1', na linha 2 vira 'Cliente 2', e assim por diante.
 
-        AS n: dá o apelido n para essa coluna de números gerados, permitindo usá-la lá em cima em 'Cliente ' || n.
+'Rio de Janeiro'
 
-        ;: encerra a instrução SQL.
+Valor fixo que será repetido na coluna cidade para todas as 200 linhas geradas.
+
+FROM generate_series(1, 200) AS n;
+
+generate_series(1, 200): função nativa do PostgreSQL que cria uma lista virtual de números inteiros começando em 1 e terminando em 200 (200 linhas no total).
+
+ AS n: dá o apelido n para essa coluna de números gerados, permitindo usá-la lá em cima em 'Cliente ' || n.
+
+;: encerra a instrução SQL.
