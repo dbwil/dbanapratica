@@ -347,3 +347,48 @@ Porque ocupam espaço de armazenamento e, quando acumuladas, podem prejudicar o 
 7. Qual é a relação entre MVCC e VACUUM?
 
 O MVCC permite o armazenamento de diferentes versões dos registros. O VACUUM realiza a manutenção dessas versões, identificando e removendo aquelas que já não são necessárias, disponibilizando o espaço para reutilização.
+
+
+
+
+### Atividade 5 – Conhecendo VACUUM e ANALYZE
+
+
+
+**Objetivo:** compreender os mecanismos de manutenção das tabelas no PostgreSQL, o tratamento das tuplas mortas e a importância das estatísticas para o planejador de consultas.
+
+**Procedimentos realizados:**
+
+- Estudo dos comandos VACUUM, VACUUM FULL, ANALYZE e VACUUM ANALYZE.
+- Utilização da tabela `app.mvcc_teste`, no banco de dados `appdb`.
+- Inserção de 1.000 registros utilizando a função `generate_series()`.
+- Consulta das estatísticas da tabela por meio de `pg_stat_user_tables`.
+- Execução de UPDATE em 500 registros.
+- Execução de DELETE em 250 registros.
+- Execução de VACUUM com a opção VERBOSE.
+- Execução de ANALYZE com a opção VERBOSE.
+- Consulta das estatísticas das colunas por meio de `pg_stats`.
+- Execução de VACUUM ANALYZE.
+- Verificação do tamanho físico da tabela e de seu tamanho total.
+
+**Resultados obtidos:**
+
+Após as operações de atualização e exclusão, a tabela passou a apresentar 900 registros vivos, considerando os 150 registros anteriores ao teste.
+
+Na execução do VACUUM, o PostgreSQL examinou as 13 páginas da tabela e informou que 900 tuplas permaneciam, sem identificar tuplas mortas pendentes de remoção naquela execução.
+
+O ANALYZE coletou estatísticas das colunas, incluindo valores distintos, frequência dos valores e proporção de valores nulos.
+
+Ao final, a tabela apresentou tamanho físico de 104 kB e tamanho total de 224 kB, considerando também suas estruturas auxiliares.
+
+**Dificuldades encontradas:**
+
+A principal dificuldade foi compreender por que a coluna `n_dead_tup` permaneceu com valor zero mesmo após as operações de UPDATE e DELETE. Também foi necessário entender que as estatísticas do PostgreSQL são estimativas e não necessariamente refletem imediatamente cada alteração realizada.
+
+**Aprendizado:**
+
+Compreendi que o VACUUM realiza a manutenção das tabelas e permite a reutilização do espaço ocupado por versões antigas dos registros. O VACUUM FULL possui um funcionamento diferente, pois reescreve a tabela e pode devolver espaço físico ao sistema operacional.
+
+Também aprendi que o ANALYZE coleta estatísticas utilizadas pelo planejador de consultas para estimar a quantidade de registros e escolher estratégias de execução mais eficientes.
+
+A atividade ajudou a consolidar os conhecimentos sobre MVCC, tuplas mortas e manutenção do PostgreSQL.
