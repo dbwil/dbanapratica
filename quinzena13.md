@@ -3222,4 +3222,47 @@ Essas informações são importantes:
 - last_analyze - Data do último ANALYZE manual.
 
 
-3.
+2.3 Executando UPDATE
+
+Atualizando os primeiros 500 registros que acabei de inserir.
+
+```text
+
+appdb=# UPDATE app.mvcc_teste
+SET cidade = 'Cidade_ATUALIZADA'
+WHERE nome LIKE 'VACUUM_TESTE_%'
+AND substring(nome FROM 14)::integer <= 500;
+UPDATE 500
+appdb=# 
+
+```
+
+Esse comando atualiza a coluna cidade para 'Cidade_ATUALIZADA' apenas nas linhas da tabela app.mvcc_teste que seguem o padrão 'VACUUM_TESTE_...' e cujo número final vai de 1 até 500 (ou seja, os 500 primeiros registros gerados no teste anterior).
+
+### O que significa cada parte
+
+- UPDATE app.mvcc_teste
+  - UPDATE: comando SQL para alterar dados de registros já existentes.
+  - app.mvcc_teste: tabela mvcc_teste dentro do schema app.
+- SET cidade = 'Cidade_ATUALIZADA'
+  - SET: indica qual coluna será modificada e qual será o novo valor.
+  - Aqui, todas as linhas escolhidas pelo filtro receberão o texto 'Cidade_ATUALIZADA' na coluna cidade.
+- WHERE nome LIKE 'VACUUM_TESTE_%'
+  - WHERE: define o filtro de quais linhas serão alteradas.
+  - nome LIKE 'VACUUM_TESTE_%': busca apenas linhas onde o nome começa exatamente com 'VACUUM_TESTE_'. O % é um curinga que aceita qualquer sequência de caracteres depois (como 1, 50, 500, 1000).
+- AND substring(nome FROM 14)::integer <= 500
+  - AND: exige que esta segunda condição também seja verdadeira junto com a anterior.
+  - substring(nome FROM 14): recorta o texto da coluna nome a partir da 14ª letra/caractere até o final.
+    - Conte os caracteres de 'VACUUM_TESTE_': V(1) A(2) C(3) U(4) U(5) M(6) _(7) T(8) E(9) S(10) T(11) E(12) _(13)
+    - O 14º caractere já é o começo do número (por exemplo, em 'VACUUM_TESTE_1', recorta '1'; em 'VACUUM_TESTE_500', recorta '500').
+  - ::integer: converte esse pedaço de texto (que era text) para número inteiro (integer). Isso é importante porque, em texto, '1000' viria antes de '500' na ordem alfabética; como número inteiro, 1000 é maior que 500.
+  - <= 500: filtra apenas os números menores ou iguais a 500 (de 1 a 500).
+- ;: encerra o comando SQL.
+
+### O que acontece na prática e no MVCC
+
+- Linhas de VACUUM_TESTE_1 até VACUUM_TESTE_500: a coluna cidade passa de 'Cidade_1' ... 'Cidade_500' para 'Cidade_ATUALIZADA'.
+- Linhas de VACUUM_TESTE_501 até VACUUM_TESTE_1000: ficam intocadas ('Cidade_501' ... 'Cidade_1000').
+- Efeito MVCC: como é um UPDATE, o PostgreSQL cria novas versões para essas 500 linhas atualizadas e deixa as 500 versões antigas como tuplas mortas (dead tuples) para posterior limpeza/reaproveitamento pelo VACUUM.
+
+
