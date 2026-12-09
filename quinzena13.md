@@ -3434,3 +3434,78 @@ appdb=#
 ```
 
 
+- attname: nome da coluna.
+
+
+
+- null_frac: proporção estimada de valores nulos.
+
+
+
+- n_distinct: estimativa de valores distintos.
+
+
+
+
+
+
+- most_common_vals: valores mais frequentes.
+
+
+
+2.7 Executando VACUUM ANALYZE
+
+
+```text
+
+appdb=# VACUUM (VERBOSE, ANALYZE) app.mvcc_teste;
+INFO:  limpeza "appdb.app.mvcc_teste"
+INFO:  terminada a limpeza de "appdb.app.mvcc_teste": varreduras de índice: 0
+páginas: 0 removidas, 13 restantes, 13 varridas (100.00% do total)
+tuplas: 0 removidas, 900 permanecem, 0 estão mortas, mas ainda não são removíveis
+ponto limite removível: 822, que tinha 0 XIDs antigos quando a operação terminou
+congeladas: 0 páginas da tabela (0.00% do total) tiveram 0 tuplas congeladas
+varredura de índice não necessária: 0 páginas da tabela (0.00% do total) tiveram 0 identificadores de itens mortos removidos
+índice "mvcc_teste_pkey": páginas: 8 no total, 0 excluídas recentemente, 1 excluídas no momento, 1 reutilizáveis
+taxa média de leitura: 0.000 MB/s, taxa média de escrita: 3.119 MB/s
+uso de buffer: 47 acertos, 0 erros, 4 sujos
+uso do WAL: 1 registros, 0 imagens de página inteira, 72 bytes
+uso do sistema: CPU: usuário: 0.00 s, sistema: 0.00 s, decorrido: 0.01 s
+INFO:  analisando "app.mvcc_teste"
+INFO:  "mvcc_teste": varridas 13 de 13 páginas, contendo 900 linhas ativas e 0 linhas mortas; 900 linhas na amostra, total estimado de linhas 900
+VACUUM
+appdb=# 
+
+```
+
+Esse comando realiza as duas operações:
+1. VACUUM: limpa as tuplas mortas e libera espaço para reutilização.
+2. ANALYZE: atualiza as estatísticas utilizadas pelo planejador.
+   
+
+   3. Comparando o tamanho físico da tabela
+
+```text
+
+      appdb=# SELECT
+    pg_size_pretty(
+        pg_relation_size('app.mvcc_teste')
+    ) AS tamanho_tabela,
+    pg_size_pretty(
+        pg_total_relation_size('app.mvcc_teste')
+    ) AS tamanho_total;
+ tamanho_tabela | tamanho_total 
+----------------+---------------
+ 104 kB         | 224 kB
+(1 linha)
+
+appdb=# 
+
+```
+
+- pg_relation_size: mostra o tamanho físico da tabela.
+
+
+
+- pg_total_relation_size: mostra o tamanho da tabela incluindo índices e estruturas TOAST.
+
