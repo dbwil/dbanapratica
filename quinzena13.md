@@ -666,15 +666,15 @@ Um atua na manutenção das estruturas e no tratamento das tuplas mortas; o outr
 
 ## Checklist
 
-- [ ] VACUUM pesquisado.
-- [ ] VACUUM FULL pesquisado.
-- [ ] ANALYZE pesquisado.
-- [ ] Diferenças entre os comandos compreendidas.
-- [ ] Operações de atualização e exclusão realizadas.
-- [ ] VACUUM executado.
-- [ ] ANALYZE executado.
-- [ ] Estatísticas comparadas.
-- [ ] Diário de bordo atualizado.
+- [x] VACUUM pesquisado.
+- [x] VACUUM FULL pesquisado.
+- [x] ANALYZE pesquisado.
+- [x] Diferenças entre os comandos compreendidas.
+- [x] Operações de atualização e exclusão realizadas.
+- [x] VACUUM executado.
+- [x] ANALYZE executado.
+- [x] Estatísticas comparadas.
+- [x] Diário de bordo atualizado.
 
 ---
 
@@ -3067,3 +3067,111 @@ Porque ocupam espaço de armazenamento e, quando acumuladas, podem prejudicar o 
 7. Qual é a relação entre MVCC e VACUUM?
 
 O MVCC permite o armazenamento de diferentes versões dos registros. O VACUUM realiza a manutenção dessas versões, identificando e removendo aquelas que já não são necessárias, disponibilizando o espaço para reutilização.
+
+
+
+# Atividade 5 - Conhecendo VACUUM e ANALYZE
+
+
+1. Acessando o banco
+
+a. Acessando
+```text
+[postgres@localhost ~]$ psql -d appdb
+psql (17.11)
+Digite "help" para obter ajuda.
+
+appdb=# 
+
+```
+
+b. Conferindo a tabela
+
+```text
+appdb=# SELECT * FROM app.mvcc_teste;
+ id  |    nome     |     cidade     
+-----+-------------+----------------
+ 101 | Cliente 101 | Rio de Janeiro
+ 102 | Cliente 102 | Rio de Janeiro
+ 103 | Cliente 103 | Rio de Janeiro
+ 104 | Cliente 104 | Rio de Janeiro
+ 105 | Cliente 105 | Rio de Janeiro
+ 106 | Cliente 106 | Rio de Janeiro
+ 107 | Cliente 107 | Rio de Janeiro
+ 108 | Cliente 108 | Rio de Janeiro
+ 109 | Cliente 109 | Rio de Janeiro
+ 110 | Cliente 110 | Rio de Janeiro
+ 111 | Cliente 111 | Rio de Janeiro
+ 112 | Cliente 112 | Rio de Janeiro
+ 113 | Cliente 113 | Rio de Janeiro
+ 114 | Cliente 114 | Rio de Janeiro
+ 115 | Cliente 115 | Rio de Janeiro
+ 116 | Cliente 116 | Rio de Janeiro
+ 117 | Cliente 117 | Rio de Janeiro
+ 118 | Cliente 118 | Rio de Janeiro
+ 119 | Cliente 119 | Rio de Janeiro
+ 120 | Cliente 120 | Rio de Janeiro
+ 121 | Cliente 121 | Rio de Janeiro
+--Mais--
+
+```
+
+2. Produzindo registros para o teste
+
+a. Inserir 1.000 registros identificados com o prefixo VACUUM_TESTE.
+
+```text
+appdb=# INSERT INTO app.mvcc_teste (nome, cidade)
+SELECT
+    'VACUUM_TESTE_' || g,
+    'Cidade_' || g
+FROM generate_series(1, 1000) AS g;
+INSERT 0 1000
+appdb=# 
+ ```
+
+O que fizemos?
+- generate_series(1, 1000): gera uma sequência de 1 até 1.000.
+- g: representa cada número dessa sequência.
+- ||: concatena textos.
+- INSERT INTO: insere os registros na tabela.
+
+Passo a passo:
+
+Imagine que eu pedi para o PostgreSQL fazer uma "fábrica" de 1.000 linhas em vez de digitar uma por uma:
+
+    A fábrica de números (FROM generate_series(1, 1000) AS g):
+
+        generate_series(1, 1000) cria uma lista de números inteiros de 1 até 1000.
+
+        AS g dá o nome g para cada número dessa lista (na primeira passada g vale 1, na segunda vale 2, ..., até 1000).
+
+    A montagem do texto para cada linha (SELECT ...):
+
+        'VACUUM_TESTE_' || g: o símbolo || junta (concatena) o texto fixo 'VACUUM_TESTE_' com o número g.
+
+            Quando g = 1 → vira 'VACUUM_TESTE_1'
+
+            Quando g = 2 → vira 'VACUUM_TESTE_2'
+
+            ... até 'VACUUM_TESTE_1000'
+
+        'Cidade_' || g: junta 'Cidade_' com o mesmo número g.
+
+            Quando g = 1 → vira 'Cidade_1'
+
+            Quando g = 2 → vira 'Cidade_2'
+
+            ... até 'Cidade_1000'
+
+    A gravação na tabela (INSERT INTO app.mvcc_teste (nome, cidade)):
+
+        INSERT INTO app.mvcc_teste diz onde gravar: na tabela mvcc_teste dentro do schema app.
+
+        (nome, cidade) diz em quais colunas cada valor vai entrar (o primeiro valor vai para nome e o segundo para cidade).
+  b Conferindo a tabela
+
+```text
+
+  
+3.
