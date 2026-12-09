@@ -392,3 +392,120 @@ Compreendi que o VACUUM realiza a manutenção das tabelas e permite a reutiliza
 Também aprendi que o ANALYZE coleta estatísticas utilizadas pelo planejador de consultas para estimar a quantidade de registros e escolher estratégias de execução mais eficientes.
 
 A atividade ajudou a consolidar os conhecimentos sobre MVCC, tuplas mortas e manutenção do PostgreSQL.
+
+
+# **Conhecendo VACUUM e ANALYZE**
+
+## **1. VACUUM**
+
+**1. Qual é sua finalidade?**
+
+O comando `VACUUM` tem como finalidade realizar a manutenção das tabelas, identificando e removendo tuplas mortas que surgem após operações de UPDATE e DELETE. Isso permite que o espaço ocupado por essas versões antigas seja reutilizado pelo PostgreSQL.
+
+**2. Quando deve ser utilizado?**
+
+Deve ser utilizado periodicamente, principalmente em tabelas que recebem muitas operações de atualização e exclusão de registros. O PostgreSQL também possui o autovacuum, que automatiza esse processo.
+
+**3. O que acontece com as tuplas mortas?**
+
+O VACUUM identifica as tuplas mortas que não são mais necessárias para nenhuma transação e libera seus espaços para reutilização.
+
+**4. Como o PostgreSQL trata o espaço utilizado pelas tabelas?**
+
+O espaço liberado normalmente permanece disponível dentro da própria tabela para armazenar novos registros. Portanto, não significa que o espaço será devolvido imediatamente ao sistema operacional.
+
+## **2. VACUUM FULL**
+
+**1. Qual é sua finalidade?**
+
+O `VACUUM FULL` tem como finalidade realizar uma limpeza mais profunda, reescrevendo fisicamente a tabela e removendo os espaços vazios que não estão sendo utilizados.
+
+**2. Quando deve ser utilizado?**
+
+Deve ser utilizado em situações específicas, principalmente quando uma tabela acumulou muito espaço desperdiçado após diversas operações de atualização e exclusão. Não é recomendado para manutenção de rotina.
+
+**3. O que acontece com as tuplas mortas?**
+
+As tuplas mortas são descartadas durante a reescrita da tabela. Somente os registros válidos são copiados para a nova estrutura.
+
+**4. Como o PostgreSQL trata o espaço utilizado pelas tabelas?**
+
+O PostgreSQL cria uma nova cópia compactada da tabela, permitindo que o espaço excedente seja devolvido ao sistema operacional.
+
+## **3. ANALYZE**
+
+**1. Qual é sua finalidade?**
+
+O comando `ANALYZE` tem como finalidade coletar estatísticas sobre os dados armazenados nas tabelas do banco de dados.
+
+**2. Quando deve ser utilizado?**
+
+Deve ser utilizado após grandes alterações nos dados, como inserções, atualizações e exclusões, ou quando for necessário atualizar as estatísticas utilizadas pelo planejador de consultas.
+
+**3. O que acontece com as tuplas mortas?**
+
+O ANALYZE não realiza a limpeza das tuplas mortas. Sua função é coletar informações estatísticas sobre os dados da tabela.
+
+**4. Como o PostgreSQL trata o espaço utilizado pelas tabelas?**
+
+O ANALYZE não libera nem recupera espaço físico das tabelas. Ele apenas coleta e atualiza informações sobre os dados existentes.
+
+**5. Qual é a diferença entre VACUUM e VACUUM FULL?**
+
+O VACUUM convencional limpa as tuplas mortas e permite que o espaço seja reutilizado internamente pela tabela. Já o VACUUM FULL reescreve fisicamente a tabela, compactando os dados e permitindo devolver espaço ao sistema operacional.
+
+O VACUUM convencional permite que as operações normais de leitura e escrita continuem acontecendo. Já o VACUUM FULL exige um bloqueio exclusivo, impedindo o acesso à tabela durante sua execução.
+
+## **4. VACUUM ANALYZE**
+
+O `VACUUM ANALYZE` combina as funcionalidades dos dois comandos, executando primeiro o VACUUM e depois o ANALYZE.
+
+**1. Qual é sua finalidade?**
+
+Realizar a limpeza das tuplas mortas e atualizar as estatísticas da tabela em uma única operação.
+
+**2. Quando deve ser utilizado?**
+
+Pode ser utilizado após grandes alterações nos dados ou como parte da manutenção periódica do banco de dados, principalmente quando é necessário atualizar tanto a manutenção física quanto as estatísticas.
+
+**3. O que acontece com as tuplas mortas?**
+
+O VACUUM identifica e remove as tuplas mortas que já podem ser descartadas, liberando o espaço para reutilização.
+
+**4. Como o PostgreSQL trata o espaço utilizado pelas tabelas?**
+
+O espaço liberado fica disponível para reutilização interna, assim como acontece no VACUUM convencional. O comando não realiza a compactação física do VACUUM FULL.
+
+## **5. Qual é a finalidade do ANALYZE?**
+
+A finalidade do ANALYZE é coletar informações estatísticas sobre os dados armazenados nas tabelas, como quantidade de valores distintos, valores mais frequentes, distribuição dos dados e quantidade de valores nulos.
+
+Essas informações permitem que o PostgreSQL conheça melhor o conteúdo das tabelas e consiga planejar a execução das consultas.
+
+## **6. Como as estatísticas coletadas pelo ANALYZE ajudam o planejador de consultas?**
+
+As estatísticas ajudam o planejador de consultas a estimar quantos registros serão encontrados em determinada consulta e escolher a estratégia mais adequada para executá-la.
+
+Por exemplo, dependendo das informações coletadas, o PostgreSQL pode decidir utilizar uma varredura sequencial na tabela ou utilizar um índice.
+
+Com estatísticas atualizadas, o planejador consegue tomar decisões mais eficientes, contribuindo para melhorar o desempenho das consultas.
+
+## **7. Resumo comparativo**
+
+| Comando          | Principal função                                                         |
+| ---------------- | ------------------------------------------------------------------------ |
+| `VACUUM`         | Limpar tuplas mortas e liberar espaço para reutilização.                 |
+| `VACUUM FULL`    | Compactar fisicamente a tabela e devolver espaço ao sistema operacional. |
+| `ANALYZE`        | Coletar estatísticas sobre os dados.                                     |
+| `VACUUM ANALYZE` | Limpar tuplas mortas e atualizar estatísticas.                           |
+
+## **8. Fontes de pesquisa**
+
+Utilizei como referência a documentação oficial do PostgreSQL:
+
+- [PostgreSQL – VACUUM](https://www.postgresql.org/docs/17/sql-vacuum.html?utm_source=chatgpt.com).
+- [PostgreSQL – ANALYZE](https://www.postgresql.org/docs/17/sql-analyze.html?utm_source=chatgpt.com).
+- [PostgreSQL – Routine Vacuuming](https://www.postgresql.org/docs/17/routine-vacuuming.html?utm_source=chatgpt.com).
+- [PostgreSQL – Updating Planner Statistics](https://www.postgresql.org/files/documentation/pdf/17/postgresql-17-US.pdf?utm_source=chatgpt.com#page=853).
+
+
