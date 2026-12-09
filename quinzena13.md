@@ -3222,7 +3222,7 @@ Essas informações são importantes:
 - last_analyze - Data do último ANALYZE manual.
 
 
-2.3 Executando UPDATE
+2.2 Executando UPDATE
 
 Atualizando os primeiros 500 registros que acabei de inserir.
 
@@ -3265,4 +3265,18 @@ Esse comando atualiza a coluna cidade para 'Cidade_ATUALIZADA' apenas nas linhas
 - Linhas de VACUUM_TESTE_501 até VACUUM_TESTE_1000: ficam intocadas ('Cidade_501' ... 'Cidade_1000').
 - Efeito MVCC: como é um UPDATE, o PostgreSQL cria novas versões para essas 500 linhas atualizadas e deixa as 500 versões antigas como tuplas mortas (dead tuples) para posterior limpeza/reaproveitamento pelo VACUUM.
 
+
+2.3 Executando DELETE
+
+Excluindo 250 registros do conjunto de testes
+
+
+```text
+appdb=# DELETE FROM app.mvcc_teste
+WHERE nome LIKE 'VACUUM_TESTE_%'
+AND substring(nome FROM 14)::integer <= 250;
+DELETE 250
+appdb=# 
+
+```
 
