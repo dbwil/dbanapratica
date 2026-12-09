@@ -3280,3 +3280,26 @@ appdb=#
 
 ```
 
+Esse comando exclui 250 linhas da tabela app.mvcc_teste que seguem o padrão 'VACUUM_TESTE_...' e cujo número final vai de 1 até 250. O retorno DELETE 250 confirma que 250 registros foram removidos.
+
+### O que significa cada parte
+
+- DELETE FROM app.mvcc_teste
+  - DELETE FROM: comando SQL para excluir linhas de uma tabela.
+  - app.mvcc_teste: tabela mvcc_teste dentro do schema app.
+- WHERE nome LIKE 'VACUUM_TESTE_%'
+  - WHERE: define o filtro de quais linhas serão removidas.
+  - nome LIKE 'VACUUM_TESTE_%': seleciona apenas linhas onde o nome começa exatamente com 'VACUUM_TESTE_' (% aceita qualquer sequência após o prefixo).
+- AND substring(nome FROM 14)::integer <= 250
+  - AND: exige que esta condição também seja verdadeira junto com a anterior.
+  - substring(nome FROM 14): recorta o texto de nome a partir do 14º caractere (logo após 'VACUUM_TESTE_') até o final.
+  - ::integer: converte o pedaço recortado para número inteiro (integer) para comparação numérica.
+  - <= 250: filtra apenas os números menores ou iguais a 250 (de 1 a 250).
+- ;: encerra o comando SQL.
+- DELETE 250: retorno do psql indicando que 250 linhas foram excluídas.
+
+### O que acontece na prática e no MVCC
+
+- Linhas de VACUUM_TESTE_1 até VACUUM_TESTE_250: deixam de aparecer nas consultas normais.
+- Linhas de VACUUM_TESTE_251 até VACUUM_TESTE_1000: permanecem na tabela.
+- Efeito MVCC: as 250 linhas removidas viram tuplas mortas (dead tuples) até serem limpas/reaproveitadas pelo VACUUM.
