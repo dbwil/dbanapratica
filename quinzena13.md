@@ -3303,3 +3303,134 @@ Esse comando exclui 250 linhas da tabela app.mvcc_teste que seguem o padrão 'VA
 - Linhas de VACUUM_TESTE_1 até VACUUM_TESTE_250: deixam de aparecer nas consultas normais.
 - Linhas de VACUUM_TESTE_251 até VACUUM_TESTE_1000: permanecem na tabela.
 - Efeito MVCC: as 250 linhas removidas viram tuplas mortas (dead tuples) até serem limpas/reaproveitadas pelo VACUUM.
+
+
+
+2.4 Consultando novamente as estatísticas
+
+```text
+appdb=# SELECT
+    relname,
+    n_live_tup,
+    n_dead_tup,
+    last_vacuum,
+    last_analyze
+FROM pg_stat_user_tables
+WHERE schemaname = 'app'
+AND relname = 'mvcc_teste';
+  relname   | n_live_tup | n_dead_tup |          last_vacuum          |         
+last_analyze          
+------------+------------+------------+-------------------------------+---------
+----------------------
+ mvcc_teste |        900 |          0 | 2026-12-08 13:27:22.617477-03 | 2026-12-
+08 13:27:22.641289-03
+(1 linha)
+
+appdb=# 
+
+
+
+```
+
+2.5 Executando VACUUM
+
+
+a. Executando
+
+
+```text
+appdb=# VACUUM (VERBOSE) app.mvcc_teste;
+INFO:  limpeza "appdb.app.mvcc_teste"
+INFO:  terminada a limpeza de "appdb.app.mvcc_teste": varreduras de índice: 0
+páginas: 0 removidas, 13 restantes, 13 varridas (100.00% do total)
+tuplas: 0 removidas, 900 permanecem, 0 estão mortas, mas ainda não são removíveis
+ponto limite removível: 821, que tinha 0 XIDs antigos quando a operação terminou
+congeladas: 0 páginas da tabela (0.00% do total) tiveram 0 tuplas congeladas
+varredura de índice não necessária: 0 páginas da tabela (0.00% do total) tiveram 0 identificadores de itens mortos removidos
+índice "mvcc_teste_pkey": páginas: 8 no total, 0 excluídas recentemente, 1 excluídas no momento, 0 reutilizáveis
+taxa média de leitura: 0.000 MB/s, taxa média de escrita: 0.000 MB/s
+uso de buffer: 54 acertos, 0 erros, 0 sujos
+uso do WAL: 0 registros, 0 imagens de página inteira, 0 bytes
+uso do sistema: CPU: usuário: 0.00 s, sistema: 0.00 s, decorrido: 0.01 s
+VACUUM
+appdb=# 
+
+
+```
+
+Por que utilizei VERBOSE?
+
+Porque ele apresenta informações detalhadas sobre o processo de manutenção, permitindo observar o trabalho realizado pelo PostgreSQL.
+
+
+
+b. Consultndo novamente:
+
+```text
+
+appdb=# SELECT
+    relname,
+    n_live_tup,
+    n_dead_tup,
+    last_vacuum,
+    last_analyze
+FROM pg_stat_user_tables
+WHERE schemaname = 'app'
+AND relname = 'mvcc_teste';
+  relname   | n_live_tup | n_dead_tup |          last_vacuum          |         
+last_analyze          
+------------+------------+------------+-------------------------------+---------
+----------------------
+ mvcc_teste |        900 |          0 | 2026-12-09 16:43:21.515497-03 | 2026-12-
+08 13:27:22.641289-03
+(1 linha)
+
+appdb=# 
+
+```
+
+2.6 Executando ANALYZE
+
+a. Atualizando as estatísticas utilizadas pelo planejador de consultas.
+
+
+```text
+
+appdb=# ANALYZE VERBOSE app.mvcc_teste;
+INFO:  analisando "app.mvcc_teste"
+INFO:  "mvcc_teste": varridas 13 de 13 páginas, contendo 900 linhas ativas e 0 linhas mortas; 900 linhas na amostra, total estimado de linhas 900
+ANALYZE
+appdb=# 
+
+
+```
+
+b. Consultndo novamente:
+
+```text
+appdb=# SELECT
+    schemaname,
+    tablename,
+    attname,
+    null_frac,
+    n_distinct,
+    most_common_vals
+FROM pg_stats
+WHERE schemaname = 'app'
+AND tablename = 'mvcc_teste';
+ schemaname | tablename  | attname | null_frac | n_distinct |               most
+_common_vals               
+------------+------------+---------+-----------+------------+-------------------
+---------------------------
+ app        | mvcc_teste | id      |         0 |         -1 | 
+ app        | mvcc_teste | nome    |         0 |         -1 | 
+ app        | mvcc_teste | cidade  |         0 | -0.5588889 | {Cidade_ATUALIZADA
+,Niterói,"Rio de Janeiro"}
+(3 linhas)
+
+appdb=# 
+
+
+```
+
+
