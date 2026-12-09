@@ -3173,5 +3173,53 @@ Imagine que eu pedi para o PostgreSQL fazer uma "fábrica" de 1.000 linhas em ve
 
 ```text
 
-  
+  appdb=# SELECT COUNT(*)
+FROM app.mvcc_teste
+WHERE nome LIKE 'VACUUM_TESTE_%';
+ count 
+-------
+  1000
+(1 linha)
+
+appdb=# 
+
+```
+
+Resultado: 1.000 registros.
+
+
+2.1 Consultando as estatísticas antes das alterações
+
+```text
+
+appdb=# SELECT
+    relname,
+    n_live_tup,
+    n_dead_tup,
+    last_vacuum,
+    last_analyze
+FROM pg_stat_user_tables
+WHERE schemaname = 'app'
+AND relname = 'mvcc_teste';
+  relname   | n_live_tup | n_dead_tup |          last_vacuum          |         
+last_analyze          
+------------+------------+------------+-------------------------------+---------
+----------------------
+ mvcc_teste |       1150 |          0 | 2026-12-08 13:27:22.617477-03 | 2026-12-
+08 13:27:22.641289-03
+(1 linha)
+
+appdb=#
+
+```
+Essas informações são importantes:
+
+- Coluna -	Significado
+- relname - 	Nome da tabela.
+- n_live_tup - 	Estimativa de tuplas vivas.
+- n_dead_tup - Estimativa de tuplas mortas.
+- last_vacuum -	Data do último VACUUM manual.
+- last_analyze - Data do último ANALYZE manual.
+
+
 3.
