@@ -3627,3 +3627,84 @@ Utilizei como referência a documentação oficial do PostgreSQL:
 - [PostgreSQL – Routine Vacuuming](https://www.postgresql.org/docs/17/routine-vacuuming.html?utm_source=chatgpt.com).
 - [PostgreSQL – Updating Planner Statistics](https://www.postgresql.org/files/documentation/pdf/17/postgresql-17-US.pdf?utm_source=chatgpt.com#page=853).
 
+
+
+# Atividade 6 - Conhecendo o autovacuum
+
+1. Investigando a minha instância PostgreSQL
+
+```text
+[root@localhost wsantos]# su - postgres
+[postgres@localhost ~]$ psql -d appdb
+psql (17.11)
+Digite "help" para obter ajuda.
+
+appdb=#
+
+```
+
+2. Verificar se o autovacuum está habilitado
+
+a. autovacuum: indica se o mecanismo está habilitado.
+
+```text
+appdb=# SHOW track_counts;
+ track_counts 
+--------------
+ on
+(1 linha)
+
+appdb=# 
+
+```
+
+b. track_counts: permite acompanhar estatísticas de atividade das tabelas. É necessário para o funcionamento normal do autovacuum.
+
+```text
+appdb=# SHOW track_counts;
+ track_counts 
+--------------
+ on
+(1 linha)
+
+appdb=# 
+
+```
+
+3. Consultarndo os parâmetros de configuração
+
+
+```text
+appdb=# SELECT
+    name,
+    setting,
+    unit,
+    source
+FROM pg_settings
+WHERE name LIKE 'autovacuum%'
+   OR name = 'track_counts'
+ORDER BY name;
+                 name                  |  setting  | unit | source  
+---------------------------------------+-----------+------+---------
+ autovacuum                            | on        |      | default
+ autovacuum_analyze_scale_factor       | 0.1       |      | default
+ autovacuum_analyze_threshold          | 50        |      | default
+ autovacuum_freeze_max_age             | 200000000 |      | default
+ autovacuum_max_workers                | 3         |      | default
+ autovacuum_multixact_freeze_max_age   | 400000000 |      | default
+ autovacuum_naptime                    | 60        | s    | default
+ autovacuum_vacuum_cost_delay          | 2         | ms   | default
+ autovacuum_vacuum_cost_limit          | -1        |      | default
+ autovacuum_vacuum_insert_scale_factor | 0.2       |      | default
+ autovacuum_vacuum_insert_threshold    | 1000      |      | default
+ autovacuum_vacuum_scale_factor        | 0.2       |      | default
+ autovacuum_vacuum_threshold           | 50        |      | default
+ autovacuum_work_mem                   | -1        | kB   | default
+ track_counts                          | on        |      | default
+(15 linhas)
+
+appdb=# 
+
+
+```
+
