@@ -3731,4 +3731,70 @@ Essa consulta mostra os parâmetros relacionados ao autovacuum, seus valores atu
     Fórmula do limite de alterações para ANALYZE:
     autovacuum_analyze_threshold + (autovacuum_analyze_scale_factor × total_de_linhas)
 
-  
+
+  4. Identificando os processos do autovacuum
+
+```text
+
+appdb=# SELECT
+    pid,
+    backend_type,
+    datname,
+    state,
+    query
+FROM pg_stat_activity
+WHERE backend_type LIKE 'autovacuum%'
+ORDER BY backend_type;
+ pid  |    backend_type     | datname | state | query 
+------+---------------------+---------+-------+-------
+ 1048 | autovacuum launcher |         |       | 
+(1 linha)
+
+appdb=# 
+
+
+```
+
+Essa consulta me permite identificar:
+- O processo autovacuum launcher.
+- Os processos autovacuum worker, quando estiverem executando.
+
+5. Consultando as estatísticas das tabelas
+
+
+```text
+
+appdb=# SELECT
+    schemaname,
+    relname,
+    n_live_tup,
+    n_dead_tup,
+    n_mod_since_analyze,
+    last_vacuum,
+    last_autovacuum,
+    last_analyze,
+    last_autoanalyze
+FROM pg_stat_user_tables
+ORDER BY relname;
+ schemaname |  relname   | n_live_tup | n_dead_tup | n_mod_since_analyze |      
+    last_vacuum          |        last_autovacuum        |         last_analyze 
+         |       last_autoanalyze        
+------------+------------+------------+------------+---------------------+------
+-------------------------+-------------------------------+----------------------
+---------+-------------------------------
+ app        | mvcc_teste |        900 |          0 |                   0 | 2026-
+12-09 16:51:39.224628-03 | 2026-12-09 16:38:05.317469-03 | 2026-12-09 16:51:39.2
+37425-03 | 2026-12-09 16:37:05.310652-03
+ app        | pessoas    |          0 |          0 |                   0 |      
+                         |                               |                      
+         | 
+(2 linhas)
+
+appdb=# 
+
+
+```
+
+
+
+
