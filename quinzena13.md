@@ -3796,5 +3796,12 @@ appdb=#
 ```
 
 
+- n_live_tup:	Estimativa de tuplas vivas.
+- n_dead_tup:	Estimativa de tuplas mortas.
+- n_mod_since_analyze:	Alterações desde o último ANALYZE.
+- last_autovacuum: Data da última manutenção automática VACUUM.
+- last_autoanalyze:	Data da última manutenção automática ANALYZE.
+
+Essa view é especialmente importante porque permite acompanhar o histórico de manutenção das tabelas.
 
 
