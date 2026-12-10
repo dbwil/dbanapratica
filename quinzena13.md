@@ -3944,7 +3944,7 @@ appdb=#
 3. Consultando os parâmetros individualmente
 
 
-a.log_autovacuum_min_duration
+a. log_autovacuum_min_duration
    Controla o registro das operações realizadas pelo autovacuum.
 
    
@@ -3993,7 +3993,7 @@ appdb=#
 
 ```
 
-d.log_disconnections
+d. log_disconnections
 Controla o registro do encerramento das sessões.
 - on: registra desconexões.
 - off: não registra essas informações.
@@ -4011,3 +4011,6 @@ appdb=#
 
 ```
 
+4. Verificando onde os logs são armazenados
+
+   
