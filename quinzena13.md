@@ -3708,3 +3708,27 @@ appdb=#
 
 ```
 
+
+Essa consulta mostra os parâmetros relacionados ao autovacuum, seus valores atuais, unidades e origem da configuração.
+
+- autovacuum: liga ou desliga o serviço automático de autovacuum no servidor (por padrão vem ligado / on). Manter ligado é essencial para limpar tuplas mortas e evitar problemas graves como transaction ID wraparound.
+
+- autovacuum_max_workers: define o máximo de processos worker rodando ao mesmo tempo no servidor para fazer limpeza e análise (o padrão é 3). Se houver muitas tabelas precisando de limpeza de uma só vez, esse limite controla quantas trabalham em paralelo.
+
+- autovacuum_naptime: define o tempo de espera mínimo entre as rodadas de verificação do autovacuum launcher em cada banco de dados (o padrão é 1min / 60 segundos). Ou seja, o coordenador acorda de tempos em tempos para checar o que precisa de manutenção.
+
+- autovacuum_vacuum_threshold: quantidade fixa mínima de tuplas mortas exigida antes de disparar o VACUUM (padrão: 50).
+
+- autovacuum_vacuum_scale_factor: fração/percentual do tamanho da tabela somado ao valor fixo acima para calcular o limite (padrão: 0.2, ou seja, 20% do total de linhas).
+
+    Fórmula do limite de tuplas mortas para VACUUM:
+    autovacuum_vacuum_threshold + (autovacuum_vacuum_scale_factor × total_de_linhas)
+
+- autovacuum_analyze_threshold: quantidade fixa mínima de linhas inseridas, atualizadas ou excluídas (INSERT + UPDATE + DELETE) antes de disparar o ANALYZE (padrão: 50).
+
+- autovacuum_analyze_scale_factor: fração/percentual do tamanho da tabela somado ao valor fixo acima para calcular o limite de alterações do ANALYZE (padrão: 0.1, ou seja, 10% do total de linhas).
+
+    Fórmula do limite de alterações para ANALYZE:
+    autovacuum_analyze_threshold + (autovacuum_analyze_scale_factor × total_de_linhas)
+
+  
