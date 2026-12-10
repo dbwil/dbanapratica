@@ -760,14 +760,14 @@ Pesquise como o PostgreSQL calcula esses limites.
 
 ## Checklist
 
-- [ ] Autovacuum pesquisado.
-- [ ] Launcher identificado.
-- [ ] Worker identificado.
-- [ ] Parâmetros de configuração pesquisados.
-- [ ] Critérios de execução compreendidos.
-- [ ] Estatísticas das tabelas consultadas.
-- [ ] Configurações por tabela pesquisadas.
-- [ ] Diário de bordo atualizado.
+- [x] Autovacuum pesquisado.
+- [x] Launcher identificado.
+- [x] Worker identificado.
+- [x] Parâmetros de configuração pesquisados.
+- [x] Critérios de execução compreendidos.
+- [x] Estatísticas das tabelas consultadas.
+- [x] Configurações por tabela pesquisadas.
+- [x] Diário de bordo atualizado.
 
 ---
 
