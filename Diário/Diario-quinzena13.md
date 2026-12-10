@@ -509,3 +509,70 @@ Utilizei como referência a documentação oficial do PostgreSQL:
 - [PostgreSQL – Updating Planner Statistics](https://www.postgresql.org/files/documentation/pdf/17/postgresql-17-US.pdf?utm_source=chatgpt.com#page=853).
 
 
+
+
+## Atividade 6 – Conhecendo o autovacuum
+
+**Data:** 10/12/2026
+
+### 1. Objetivo
+
+Compreender o funcionamento do mecanismo autovacuum do PostgreSQL, identificar seus processos, consultar os parâmetros de configuração e analisar as estatísticas de manutenção das tabelas.
+
+### 2. Ambiente utilizado
+
+- Sistema operacional: Rocky Linux.
+- Banco de dados: PostgreSQL 17.11.
+- Database: appdb.
+- Schema: app.
+- Tabelas analisadas: mvcc_teste e pessoas.
+
+### 3. Atividades realizadas
+
+- Verificação do parâmetro `autovacuum`, identificando que está habilitado.
+- Verificação do parâmetro `track_counts`, também habilitado.
+- Consulta dos parâmetros relacionados ao autovacuum por meio da view `pg_settings`.
+- Identificação do processo autovacuum launcher por meio da view `pg_stat_activity`.
+- Consulta das estatísticas das tabelas utilizando `pg_stat_user_tables`.
+- Verificação das configurações individuais das tabelas por meio de `pg_tables` e `pg_class`.
+
+### 4. Principais resultados encontrados
+
+O autovacuum está habilitado na instância PostgreSQL 17.11.
+
+Foram identificados os seguintes parâmetros:
+
+- `autovacuum_max_workers`: 3.
+- `autovacuum_naptime`: 60 segundos.
+- `autovacuum_vacuum_threshold`: 50.
+- `autovacuum_vacuum_scale_factor`: 0.2.
+- `autovacuum_analyze_threshold`: 50.
+- `autovacuum_analyze_scale_factor`: 0.1.
+
+Na view `pg_stat_activity`, foi identificado o processo autovacuum launcher, com PID 1048.
+
+Na tabela `app.mvcc_teste`, foram encontradas aproximadamente 900 tuplas vivas e nenhuma tupla morta estimada. Também foram identificados registros de VACUUM e ANALYZE automáticos.
+
+Na tabela `app.pessoas`, não foram encontrados registros de manutenção automática no histórico consultado.
+
+As duas tabelas apresentaram `reloptions` vazia, indicando ausência de configurações individuais registradas.
+
+### 5. Conhecimentos adquiridos
+
+Compreendi que o autovacuum automatiza operações de VACUUM e ANALYZE, evitando o acúmulo excessivo de tuplas mortas e mantendo atualizadas as estatísticas utilizadas pelo otimizador.
+
+Também entendi a diferença entre autovacuum launcher e autovacuum worker, além de como os parâmetros threshold e scale factor determinam os limites para a manutenção automática.
+
+### 6. Dificuldades encontradas
+
+A principal dificuldade foi compreender a relação entre os parâmetros de configuração e os critérios utilizados pelo PostgreSQL para decidir quando uma tabela precisa de manutenção.
+
+Também estou trabalhando para memorizar os nomes dos parâmetros e das views administrativas, pois são muitas informações. Entretanto, consigo compreender melhor a finalidade dos comandos quando os executo e analiso os resultados.
+
+### 7. Conclusão
+
+A atividade permitiu compreender a importância do autovacuum para a manutenção automática do PostgreSQL.
+
+Aprendi que esse mecanismo não trabalha em intervalos fixos para cada tabela, mas utiliza estatísticas e limites configurados para identificar a necessidade de manutenção.
+
+Também consegui verificar na prática que minha instância PostgreSQL possui o autovacuum habilitado e que a tabela `mvcc_teste` já apresenta registros de manutenção automática.
