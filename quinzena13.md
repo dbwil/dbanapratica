@@ -3860,3 +3860,154 @@ Sim. É possível configurar parâmetros individuais por meio do comando ALTER T
 7. O que pode acontecer quando o autovacuum não consegue acompanhar o volume de alterações?
 
 Pode ocorrer acúmulo de tuplas mortas, aumento do espaço ocupado, degradação do desempenho das consultas e problemas relacionados ao limite de transações, podendo comprometer a disponibilidade do banco.
+
+
+
+# Atividade 7 - Investigando os logs e eventos de manutenção
+
+
+1. Acessando o PostgreSQL
+
+```text
+[postgres@localhost ~]$ psql -d appdb
+psql (17.11)
+Digite "help" para obter ajuda.
+
+appdb=# SELECT version();
+                                                  version                       
+                            
+--------------------------------------------------------------------------------
+----------------------------
+ PostgreSQL 17.11 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 11.5.0 20240719 
+(Red Hat 11.5.0-14), 64-bit
+(1 linha)
+
+appdb=# SELECT current_database();
+ current_database 
+------------------
+ appdb
+(1 linha)
+
+appdb=# 
+
+
+
+
+```
+
+2. Pesquisando os parâmetros de logging
+
+
+```text
+
+appdb=# SELECT
+    name,
+    setting,
+    unit,
+    context,
+    source,
+    pending_restart
+FROM pg_settings
+WHERE name IN (
+    'log_autovacuum_min_duration',
+    'log_min_duration_statement',
+    'log_connections',
+    'log_disconnections'
+)
+ORDER BY name;
+            name             | setting | unit |      context      |       source
+       | pending_restart 
+-----------------------------+---------+------+-------------------+-------------
+-------+-----------------
+ log_autovacuum_min_duration | 600000  | ms   | sighup            | default     
+       | f
+ log_connections             | off     |      | superuser-backend | default     
+       | f
+ log_disconnections          | off     |      | superuser-backend | default     
+       | f
+ log_min_duration_statement  | -1      | ms   | superuser         | configuratio
+n file | f
+(4 linhas)
+
+appdb=# 
+
+
+```
+
+- setting: valor atual.
+- unit: unidade utilizada, quando aplicável.
+- context: indica quando e como o parâmetro pode ser alterado.
+- source: origem da configuração.
+- pending_restart: indica se existe alteração pendente de reinicialização.
+
+
+3. Consultando os parâmetros individualmente
+
+
+a.log_autovacuum_min_duration
+   Controla o registro das operações realizadas pelo autovacuum.
+
+   
+```text
+appdb=# SHOW log_autovacuum_min_duration;
+ log_autovacuum_min_duration 
+-----------------------------
+ 10min
+(1 linha)
+
+appdb=#
+
+```
+
+b. log_min_duration_statement
+Registra consultas que ultrapassam determinado tempo de execução.
+
+```text
+
+appdb=# SHOW log_min_duration_statement;
+ log_min_duration_statement 
+----------------------------
+ -1
+(1 linha)
+
+appdb=# 
+
+
+```
+
+c. log_connections
+
+Controla o registro de informações sobre conexões recebidas pelo servidor.
+- on: registra informações de conexão.
+- off: não registra essas informações.
+```text
+
+appdb=# SHOW log_connections;
+ log_connections 
+-----------------
+ off
+(1 linha)
+
+appdb=# 
+
+
+```
+
+d.log_disconnections
+Controla o registro do encerramento das sessões.
+- on: registra desconexões.
+- off: não registra essas informações.
+  
+```text
+
+appdb=# SHOW log_disconnections;
+ log_disconnections 
+--------------------
+ off
+(1 linha)
+
+appdb=# 
+
+
+```
+
