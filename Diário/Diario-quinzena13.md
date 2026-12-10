@@ -513,7 +513,6 @@ Utilizei como referência a documentação oficial do PostgreSQL:
 
 ## Atividade 6 – Conhecendo o autovacuum
 
-**Data:** 10/12/2026
 
 ### 1. Objetivo
 
