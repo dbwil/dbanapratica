@@ -3805,3 +3805,60 @@ appdb=#
 Essa view é especialmente importante porque permite acompanhar o histórico de manutenção das tabelas.
 
 
+6. Investigando configurações específicas por tabela e consultando as opções configuradas nas tabelas do meu banco.
+
+
+```text
+
+appdb=# SELECT
+    schemaname,
+    tablename,
+    reloptions
+FROM pg_tables
+JOIN pg_class
+    ON pg_class.relname = pg_tables.tablename
+WHERE schemaname = 'app';
+ schemaname | tablename  | reloptions 
+------------+------------+------------
+ app        | pessoas    | 
+ app        | mvcc_teste | 
+(2 linhas)
+
+appdb=# 
+
+
+```
+A coluna reloptions apresenta configurações específicas, caso existam.
+
+
+7. Respostas:
+
+1. Qual é a finalidade do autovacuum?
+
+Automatizar a manutenção do banco de dados, removendo tuplas mortas que não são mais necessárias, recuperando espaço reutilizável e atualizando as estatísticas utilizadas pelo otimizador de consultas.
+
+2. Qual é a responsabilidade do autovacuum launcher?
+
+É o processo responsável por monitorar periodicamente os bancos de dados e identificar aqueles que precisam de manutenção, iniciando os processos workers quando necessário.
+
+3. Qual é a responsabilidade do autovacuum worker?
+
+É o processo responsável por executar efetivamente as operações de manutenção, como VACUUM e ANALYZE, nas tabelas identificadas.
+
+4. Como o PostgreSQL identifica tabelas que precisam de manutenção?
+
+Por meio das estatísticas de alterações nas tabelas, comparando a quantidade de tuplas inseridas, atualizadas ou excluídas com os limites definidos pelos parâmetros threshold e scale factor.
+
+Também considera a necessidade de prevenir problemas relacionados ao limite de transações (transaction ID wraparound).
+
+5. O autovacuum executa somente VACUUM?
+
+Não. Ele também executa automaticamente ANALYZE, atualizando as estatísticas das tabelas para ajudar o otimizador a escolher planos de execução mais eficientes.
+
+6. É possível configurar parâmetros diferentes para tabelas específicas?
+
+Sim. O PostgreSQL permite definir parâmetros individuais por meio das opções de armazenamento das tabelas, utilizando ALTER TABLE ... SET (parâmetro = valor).
+
+7. O que pode acontecer quando o autovacuum não consegue acompanhar o volume de alterações?
+
+Pode ocorrer acúmulo de tuplas mortas, aumento do espaço ocupado pelas tabelas, crescimento do banco de dados, degradação do desempenho das consultas e problemas relacionados ao transaction ID wraparound, que podem levar o PostgreSQL a interromper operações para proteger a integridade dos dados.
