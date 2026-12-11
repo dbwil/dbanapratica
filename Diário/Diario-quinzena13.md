@@ -575,3 +575,317 @@ A atividade permitiu compreender a importância do autovacuum para a manutençã
 Aprendi que esse mecanismo não trabalha em intervalos fixos para cada tabela, mas utiliza estatísticas e limites configurados para identificar a necessidade de manutenção.
 
 Também consegui verificar na prática que minha instância PostgreSQL possui o autovacuum habilitado e que a tabela `mvcc_teste` já apresenta registros de manutenção automática.
+
+
+
+
+
+
+## Atividade 7 — Investigando logs e eventos de manutenção
+
+ 
+**Sistema operacional:** Rocky Linux  
+**Banco de dados:** PostgreSQL 17.11  
+**Database:** `appdb`  
+**Usuário do PostgreSQL:** `postgres`
+
+### 1. Objetivo da atividade
+
+Investigar os registros de eventos do PostgreSQL, compreender como o servidor registra operações de manutenção, conexões, desconexões e possíveis erros, além de verificar o funcionamento do autovacuum e consultar as estatísticas das tabelas.
+
+### 2. O que foi realizado
+
+Inicialmente, acessei o PostgreSQL e confirmei a versão do servidor e o banco de dados utilizado:
+
+```sql
+SELECT version();
+SELECT current_database();
+```
+
+Resultados:
+- Versão: PostgreSQL 17.11.
+- Banco conectado: `appdb`.
+
+Em seguida, consultei os parâmetros de configuração relacionados aos registros de eventos:
+
+```sql
+SELECT
+    name,
+    setting,
+    unit,
+    source,
+    context,
+    pending_restart
+FROM pg_settings
+WHERE name IN (
+    'log_autovacuum_min_duration',
+    'log_connections',
+    'log_disconnections',
+    'log_min_duration_statement'
+);
+```
+
+Identifiquei os seguintes valores:
+
+| Parâmetro | Valor encontrado | Significado |
+|---|---|---|
+| `log_autovacuum_min_duration` | 600000 ms | Registra operações de autovacuum que durarem 10 minutos ou mais. |
+| `log_connections` | off | Registro de conexões desabilitado. |
+| `log_disconnections` | off | Registro de desconexões desabilitado. |
+| `log_min_duration_statement` | -1 ms | Registro de consultas por duração desabilitado. |
+
+Também observei que todos os parâmetros consultados apresentaram `pending_restart = false`.
+
+Depois, utilizei os comandos `SHOW` para confirmar individualmente os valores encontrados.
+
+### 3. Verificação da configuração dos arquivos de log
+
+Consultei os parâmetros responsáveis pelo armazenamento e direcionamento dos registros:
+
+```sql
+SHOW logging_collector;
+SHOW log_directory;
+SHOW log_filename;
+SHOW log_destination;
+SHOW data_directory;
+```
+
+Resultados:
+
+| Parâmetro | Resultado |
+|---|---|
+| `logging_collector` | on |
+| `log_directory` | log |
+| `log_filename` | postgresql-%a.log |
+| `log_destination` | stderr |
+| `data_directory` | /var/lib/pgsql/17/data |
+
+Com essas informações, identifiquei que o coletor de logs está habilitado e que os arquivos são armazenados no diretório `log`, dentro do diretório de dados do PostgreSQL.
+
+### 4. Investigação dos arquivos de log
+
+No terminal do Rocky Linux, utilizei:
+
+```bash
+ls -lh /var/lib/pgsql/17/data/log/
+```
+
+O comando permitiu visualizar os arquivos de log existentes, seus tamanhos e datas.
+
+Depois, utilizei `less` para visualizar o conteúdo de um arquivo e `grep` para pesquisar eventos específicos.
+
+Comandos utilizados:
+
+```bash
+grep -i autovacuum /var/lib/pgsql/17/data/log/postgresql-Fri.log
+
+grep -i vacuum /var/lib/pgsql/17/data/log/postgresql-Fri.log
+
+grep -i ERROR /var/lib/pgsql/17/data/log/postgresql-Fri.log
+
+grep -iE "FATAL|PANIC" /var/lib/pgsql/17/data/log/postgresql-Fri.log
+
+grep -iE "connection|disconnection|authentication" /var/lib/pgsql/17/data/log/postgresql-Fri.log
+```
+
+**Resultados encontrados:**
+
+- Não encontrei registros de autovacuum ou VACUUM nos arquivos examinados.
+- Não foram encontradas mensagens `ERROR` no arquivo consultado.
+- Foram encontradas mensagens relacionadas a falhas de autenticação e tentativas de conexão.
+- Identifiquei uma tentativa de conexão utilizando a role `wsantos`, que não existia no PostgreSQL.
+- Também foram encontradas tentativas de autenticação malsucedidas para o usuário `postgres`.
+
+Essas mensagens indicam tentativas de conexão ou autenticação que não foram bem-sucedidas. Não representam, por si só, uma falha ou interrupção do serviço PostgreSQL.
+
+A ausência de registros de conexão e desconexão também é compatível com os parâmetros `log_connections` e `log_disconnections` configurados como `off`.
+
+### 5. Investigação dos registros do serviço com journalctl
+
+Também utilizei o `journalctl` para consultar os registros do serviço PostgreSQL no Rocky Linux.
+
+Inicialmente, tentei executar a consulta como usuário `postgres`, mas encontrei uma mensagem informando que não tinha permissão para acessar os registros.
+
+Resolvi a situação acessando o terminal como `root`.
+
+Comando utilizado:
+
+```bash
+journalctl -u postgresql-17 --no-pager -n 50
+```
+
+A consulta apresentou registros relacionados à inicialização do serviço PostgreSQL.
+
+Também filtrei mensagens de erro e inicialização e utilizei o acompanhamento em tempo real:
+
+```bash
+journalctl -f -u postgresql-17
+```
+
+Interrompi o acompanhamento utilizando `Ctrl+C`.
+
+**Aprendizado:** compreendi que o `journalctl` permite investigar os registros do serviço no sistema operacional, enquanto os arquivos de log do PostgreSQL apresentam os eventos registrados pelo próprio servidor.
+
+### 6. Verificação do funcionamento do autovacuum
+
+Retornei ao PostgreSQL e confirmei se o autovacuum estava habilitado:
+
+```sql
+SHOW autovacuum;
+```
+
+Resultado:
+
+```text
+on
+```
+
+Depois, consultei os principais parâmetros relacionados ao funcionamento automático da manutenção:
+
+```sql
+SELECT
+    name,
+    setting,
+    unit
+FROM pg_settings
+WHERE name LIKE 'autovacuum%'
+ORDER BY name;
+```
+
+Entre os parâmetros identificados, observei:
+
+| Parâmetro | Valor |
+|---|---|
+| `autovacuum` | on |
+| `autovacuum_analyze_scale_factor` | 0.1 |
+| `autovacuum_analyze_threshold` | 50 |
+| `autovacuum_freeze_max_age` | 200000000 |
+| `autovacuum_max_workers` | 3 |
+| `autovacuum_multixact_freeze_max_age` | 400000000 |
+| `autovacuum_naptime` | 60s |
+| `autovacuum_vacuum_cost_delay` | 2ms |
+| `autovacuum_vacuum_cost_limit` | -1 |
+| `autovacuum_vacuum_insert_scale_factor` | 0.2 |
+| `autovacuum_vacuum_insert_threshold` | 1000 |
+| `autovacuum_vacuum_scale_factor` | 0.2 |
+| `autovacuum_vacuum_threshold` | 50 |
+| `autovacuum_work_mem` | -1 kB |
+
+Esses parâmetros controlam aspectos como frequência de verificação, quantidade de trabalhadores, limites para execução de VACUUM e ANALYZE e custos das operações automáticas.
+
+### 7. Consulta das estatísticas das tabelas
+
+Inicialmente, executei a consulta à view `pg_stat_user_tables` conectado ao banco `postgres` e não encontrei registros.
+
+Depois, compreendi que essa view apresenta estatísticas das tabelas do banco de dados ao qual estou conectado, e não de todos os bancos do servidor.
+
+Conectei-me ao banco correto:
+
+```bash
+sudo -u postgres psql -d appdb
+```
+
+Confirmei a conexão:
+
+```sql
+SELECT current_database();
+```
+
+Resultado: `appdb`.
+
+Em seguida, executei:
+
+```sql
+SELECT
+    schemaname,
+    relname,
+    n_live_tup,
+    n_dead_tup,
+    last_vacuum,
+    last_autovacuum,
+    last_analyze,
+    last_autoanalyze
+FROM pg_stat_user_tables;
+```
+
+**Resultados encontrados na tabela `app.mvcc_teste`:**
+
+| Informação | Resultado |
+|---|---|
+| Schema | app |
+| Tabela | mvcc_teste |
+| Tuplas vivas (`n_live_tup`) | 900 |
+| Tuplas mortas (`n_dead_tup`) | 0 |
+| Último VACUUM manual | 09/12/2026 16:51:39 |
+| Último autovacuum | 09/12/2026 16:38:05 |
+| Último ANALYZE manual | 09/12/2026 16:51:39 |
+| Último autoanalyze | 09/12/2026 16:37:05 |
+
+**Resultados encontrados na tabela `app.pessoas`:**
+
+- Tuplas vivas: 0.
+- Tuplas mortas: 0.
+- Campos de última execução de VACUUM e ANALYZE sem valores registrados.
+
+**Interpretação:**
+
+Na tabela `app.mvcc_teste`, identifiquei registros de execução tanto de operações manuais quanto automáticas de VACUUM e ANALYZE.
+
+Compreendi que:
+
+- `last_vacuum` indica a última execução manual de VACUUM.
+- `last_autovacuum` indica a última execução automática de VACUUM.
+- `last_analyze` indica a última execução manual de ANALYZE.
+- `last_autoanalyze` indica a última execução automática de ANALYZE.
+- `n_live_tup` representa uma estimativa da quantidade de tuplas vivas.
+- `n_dead_tup` representa uma estimativa da quantidade de tuplas mortas.
+
+Também compreendi que os valores apresentados são estatísticas estimadas e que a ausência de datas na tabela `app.pessoas` não significa necessariamente que exista algum problema.
+
+### 8. Dificuldades encontradas
+
+A principal dificuldade durante esta atividade foi compreender a relação entre os parâmetros de configuração, os arquivos de log e as estatísticas apresentadas pelas views do PostgreSQL.
+
+Também encontrei algumas situações práticas:
+
+1. **Permissão para consultar o journal:** inicialmente tentei acessar os registros do serviço como usuário `postgres`, mas não possuía permissão. Resolvi utilizando o usuário `root`.
+
+2. **Diferença entre usuário do sistema e usuário do banco:** ao tentar acessar o PostgreSQL diretamente como `root`, recebi o erro `role "root" does not exist`. 
+
+3. **Consulta no banco incorreto:** inicialmente consultei `pg_stat_user_tables` conectado ao banco `postgres`, mas não encontrei as tabelas esperadas. Depois, conectei ao `appdb` e consegui visualizar as estatísticas corretas.
+
+4. **Interpretação dos registros:** precisei relacionar os parâmetros de logging com os resultados encontrados nos arquivos. Compreendi que nem todos os eventos são registrados, pois isso depende da configuração do servidor e dos critérios definidos.
+
+### 9. O que aprendi
+
+Nesta atividade, aprendi a:
+
+- Consultar os parâmetros de registro de eventos com `pg_settings`.
+- Interpretar configurações como `log_connections`, `log_disconnections` e `log_autovacuum_min_duration`.
+- Identificar o diretório e os arquivos de log do PostgreSQL.
+- Utilizar `less` e `grep` para investigar registros.
+- Consultar os registros do serviço com `journalctl`.
+- Diferenciar os registros do PostgreSQL dos registros do sistema operacional.
+- Verificar se o autovacuum está habilitado.
+- Consultar parâmetros de configuração do autovacuum.
+- Interpretar estatísticas de VACUUM e ANALYZE na view `pg_stat_user_tables`.
+- Entender que as estatísticas são específicas do banco conectado e que determinados valores são estimativas.
+
+### 10. Conclusão
+
+Concluí a atividade compreendendo melhor como o PostgreSQL registra eventos e disponibiliza informações para o acompanhamento de sua manutenção.
+
+Consegui verificar que o autovacuum está habilitado no meu ambiente, consultar seus parâmetros e identificar, por meio de `pg_stat_user_tables`, registros de operações manuais e automáticas realizadas na tabela `app.mvcc_teste`.
+
+Também aprendi a investigar os arquivos de log e os registros do serviço no Rocky Linux, identificando mensagens de inicialização e tentativas de autenticação malsucedidas.
+
+Minha maior dificuldade continua sendo memorizar a quantidade de comandos e parâmetros existentes. Entretanto, estou conseguindo compreender a finalidade de cada comando e interpretar melhor os resultados durante a execução prática.
+
+
+
+### 11. Documentação oficial consultada
+
+- PostgreSQL 17 — Configuração de logs: https://www.postgresql.org/docs/17/runtime-config-logging.html
+- PostgreSQL 17 — Configuração do autovacuum: https://www.postgresql.org/docs/17/runtime-config-autovacuum.html
+- PostgreSQL 17 — Monitoramento de estatísticas: https://www.postgresql.org/docs/17/monitoring-stats.html
+- PostgreSQL 17 — Manutenção de rotina e VACUUM: https://www.postgresql.org/docs/17/routine-vacuuming.html
