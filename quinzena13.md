@@ -4333,17 +4333,61 @@ Comando usado para sair da visualização contínua, pressionado Ctrl + C.
 
 
 ```text
+
 [root@localhost pgsql]# sudo -u postgres psql
 psql (17.11)
 Digite "help" para obter ajuda.
+postgres=# SHOW autovacuum;
+ autovacuum 
+------------
+ on
+(1 linha)
 
 postgres=# 
 
+
 ```
 
+9. Agora consultando as estatísticas das tabelas:
+
+```text
+
+postgres=# SELECT
+    schemaname,
+    relname,
+    n_live_tup,
+    n_dead_tup,
+    last_vacuum,
+    last_autovacuum,
+    last_analyze,
+    last_autoanalyze
+FROM pg_stat_user_tables
+ORDER BY relname;
+ schemaname | relname | n_live_tup | n_dead_tup | last_vacuum | last_autovac
+uum | last_analyze | last_autoanalyze 
+------------+---------+------------+------------+-------------+-------------
+----+--------------+------------------
+(0 linha)
+
+postgres=# 
 
 
    
+```
+
+Entendendo as colunas:
+
+Coluna	Significado
+- schemaname:	Schema da tabela.
+- relname:	Nome da tabela.
+- n_live_tup:	Estimativa de tuplas vivas.
+- n_dead_tup:	Estimativa de tuplas mortas.
+- last_vacuum:	Último VACUUM manual registrado.
+- last_autovacuum:	Último autovacuum registrado.
+- last_analyze:	Último ANALYZE manual registrado.
+- last_autoanalyze:	Último ANALYZE automático registrado.
+
+10.
 
 
 
