@@ -4116,4 +4116,68 @@ Esse comando apresenta:
 
 6. Visualizando o conteúdo de um arquivo:
 
+```text
+
+[postgres@localhost ~]$ less /var/lib/pgsql/17/data/log/postgresql-Fri.log
+[postgres@localhost ~]$ 
+
+```
+
+Dentro do less
+
+```text
+
+2026-12-04 15:15:22.751 -03 [975] LOG:  processo trabalhador em segundo plano "logical replication launcher" (PID 1541) terminou com código de retorno 1
+2026-12-04 15:15:22.846 -03 [1050] LOG:  desligando
+2026-12-04 15:15:22.939 -03 [1050] LOG:  checkpoint starting: shutdown immediate
+2026-12-04 15:15:24.746 -03 [1050] LOG:  checkpoint complete: wrote 0 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=1.592 s, sync=0.009 s, total=1.900 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=0 kB; lsn=0/1EB4770, redo lsn=0/1EB4770
+2026-12-04 15:15:24.888 -03 [975] LOG:  sistema de banco de dados está desligado
+2026-12-04 15:19:18.447 -03 [984] LOG:  iniciando PostgreSQL 17.11 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 11.5.0 20240719 (Red Hat 11.5.0-14), 64-bit
+2026-12-04 15:19:18.452 -03 [984] LOG:  escutando no endereço IPv6 "::1", porta 5432
+2026-12-04 15:19:18.452 -03 [984] LOG:  escutando no endereço IPv4 "127.0.0.1", porta 5432
+2026-12-04 15:19:18.460 -03 [984] LOG:  escutando no soquete Unix "/run/postgresql/.s.PGSQL.5432"
+2026-12-04 15:19:18.472 -03 [984] LOG:  escutando no soquete Unix "/tmp/.s.PGSQL.5432"
+2026-12-04 15:19:18.515 -03 [1042] LOG:  sistema de banco de dados foi desligado em 2026-12-04 15:15:24 -03
+2026-12-04 15:19:18.550 -03 [984] LOG:  sistema de banco de dados está pronto para aceitar conexões
+2026-12-04 15:24:18.618 -03 [1040] LOG:  checkpoint starting: time
+2026-12-04 15:24:18.692 -03 [1040] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.020 s, sync=0.021 s, total=0.077 s; sync files=2, longest=0.019 s, average=0.011 s; distance=0 kB, estimate=0 kB; lsn=0/1EB4878, redo lsn=0/1EB4820
+2026-12-07 12:31:57.449 -03 [9162] FATAL:  role "wsantos" não existe
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+(END)
+
+```text
+
+
+
+Comandos usados:
+- G: vai para o final do arquivo.
+- g: vai para o início.
+- /ERROR: procura erros.
+- /autovacuum: procura registros de autovacuum.
+- q: sai.
+
+
 
