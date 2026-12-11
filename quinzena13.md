@@ -4013,4 +4013,81 @@ appdb=#
 
 4. Verificando onde os logs são armazenados
 
+a. logging_collector
+   
+```text
+
+   appdb=# SHOW logging_collector;
+ logging_collector 
+-------------------
+ on
+(1 linha)
+
+appdb=# 
+
+```
+
+b. log_directory
+
+```text
+
+appdb=# SHOW log_directory;
+ log_directory 
+---------------
+ log
+(1 linha)
+
+appdb=# 
+
+
+```
+
+c. log_filename
+
+```text
+
+appdb=# SHOW log_filename;
+   log_filename    
+-------------------
+ postgresql-%a.log
+(1 linha)
+
+appdb=# 
+
+```
+
+d. log_destination
+
+```text
+
+appdb=# SHOW log_destination;
+ log_destination 
+-----------------
+ stderr
+(1 linha)
+
+appdb=# 
+
+```
+
+e. data_directory
+
+```text
+
+appdb=# SHOW data_directory;
+     data_directory     
+------------------------
+ /var/lib/pgsql/17/data
+(1 linha)
+
+appdb=# 
+
+```
+
+Quando log_directory contém um caminho relativo, ele é interpretado em relação ao diretório de dados.
+
+
+5. Saindo do PostgreSQL e acessando os logs
+
+```text
    
