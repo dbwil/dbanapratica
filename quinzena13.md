@@ -4252,4 +4252,27 @@ Interpretando os resultados:
 
 
 
-7.
+7. Consultando os logs pelo journalctl
+
+ a. Investigando o serviço PostgreSQL.  
+ 
+```text
+[postgres@localhost ~]$ journalctl -u postgresql-17 --no-pager -n 50
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal', 'wheel' can see all messages.
+      Pass -q to turn off this notice.
+No journal files were opened due to insufficient permissions.
+[postgres@localhost ~]$
+
+```
+
+O comando não conseguiu abrir nenhum arquivo de log porque o usuário postgres não tem permissão de leitura neles.
+
+
+b. Saindo do usuário postgres (exit) para voltar ao seu usuário root.
+
+
+```text
+
+
+
