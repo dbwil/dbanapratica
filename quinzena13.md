@@ -4327,8 +4327,23 @@ dez 04 15:19:18 localhost.localdomain systemd[1]: Started PostgreSQL 17 database
 
 ```
 
+Comando usado para sair da visualização contínua, pressionado Ctrl + C.
 
-8.
+8. Investigando se o autovacuum está funcionando
+
+
+```text
+[root@localhost pgsql]# sudo -u postgres psql
+psql (17.11)
+Digite "help" para obter ajuda.
+
+postgres=# 
+
+```
+
+
+
+   
 
 
 
