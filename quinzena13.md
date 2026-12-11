@@ -4386,9 +4386,53 @@ Coluna	Significado
 - last_autovacuum:	Último autovacuum registrado.
 - last_analyze:	Último ANALYZE manual registrado.
 - last_autoanalyze:	Último ANALYZE automático registrado.
+  
 
-10.
+10. Verificando as configurações de logging e autovacuum
 
+
+```text
+postgres=# SELECT
+    name,
+    setting,
+    unit,
+    context
+FROM pg_settings
+WHERE name LIKE 'autovacuum%'
+   OR name IN (
+       'log_autovacuum_min_duration',
+       'log_min_duration_statement',
+       'log_connections',
+       'log_disconnections'
+   )
+ORDER BY name;
+                 name                  |  setting  | unit |      context    
+  
+---------------------------------------+-----------+------+-----------------
+--
+ autovacuum                            | on        |      | sighup
+ autovacuum_analyze_scale_factor       | 0.1       |      | sighup
+ autovacuum_analyze_threshold          | 50        |      | sighup
+ autovacuum_freeze_max_age             | 200000000 |      | postmaster
+ autovacuum_max_workers                | 3         |      | postmaster
+ autovacuum_multixact_freeze_max_age   | 400000000 |      | postmaster
+ autovacuum_naptime                    | 60        | s    | sighup
+ autovacuum_vacuum_cost_delay          | 2         | ms   | sighup
+ autovacuum_vacuum_cost_limit          | -1        |      | sighup
+ autovacuum_vacuum_insert_scale_factor | 0.2       |      | sighup
+ autovacuum_vacuum_insert_threshold    | 1000      |      | sighup
+ autovacuum_vacuum_scale_factor        | 0.2       |      | sighup
+ autovacuum_vacuum_threshold           | 50        |      | sighup
+ autovacuum_work_mem                   | -1        | kB   | sighup
+ log_autovacuum_min_duration           | 600000    | ms   | sighup
+ log_connections                       | off       |      | superuser-backen
+d
+ log_disconnections                    | off       |      | superuser-backen
+d
+ log_min_duration_statement            | -1        | ms   | superuser
+(18 linhas)
+
+```
 
 
 
