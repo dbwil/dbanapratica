@@ -4168,7 +4168,9 @@ Dentro do less
 ~
 (END)
 
-```text
+
+
+```
 
 
 
@@ -4181,3 +4183,73 @@ Comandos usados:
 
 
 
+7 Procurando eventos de manutenção
+
+a. Procurando mensagens de autovacuum:
+
+```text
+[postgres@localhost ~]$ grep -i "autovacuum" /var/lib/pgsql/17/data/log/*.log
+[postgres@localhost ~]$ 
+
+```
+
+
+b. Procurando mensagens de VACUUM:
+
+```text
+[postgres@localhost ~]$ grep -i "vacuum" /var/lib/pgsql/17/data/log/*.log
+[postgres@localhost ~]$ 
+
+```
+
+c. Procurando erros:
+
+```text
+
+[postgres@localhost ~]$ grep -i "ERROR" /var/lib/pgsql/17/data/log/*.log
+[postgres@localhost ~]$ 
+
+
+```
+
+
+d. Procurando falhas mais graves:
+
+```text
+
+[postgres@localhost ~]$ grep -iE "FATAL|PANIC" /var/lib/pgsql/17/data/log/*.log
+/var/lib/pgsql/17/data/log/postgresql-Fri.log:2026-12-07 12:31:57.449 -03 [9162] FATAL:  role "wsantos" não existe
+/var/lib/pgsql/17/data/log/postgresql-Mon.log:2026-09-28 21:44:32.713 -03 [5615] FATAL:  role "wsantos" não existe
+/var/lib/pgsql/17/data/log/postgresql-Mon.log:2026-09-28 21:46:18.406 -03 [5633] FATAL:  autenticação do tipo senha falhou para o usuário "postgres"
+/var/lib/pgsql/17/data/log/postgresql-Mon.log:2026-09-28 21:51:51.210 -03 [5866] FATAL:  autenticação do tipo senha falhou para o usuário "postgres"
+/var/lib/pgsql/17/data/log/postgresql-Mon.log:2026-09-28 21:54:01.013 -03 [5911] FATAL:  A autenticação do tipo peer falhou para o usuário "postgres"
+/var/lib/pgsql/17/data/log/postgresql-Mon.log:2026-09-28 21:56:42.244 -03 [6026] FATAL:  autenticação do tipo senha falhou para o usuário "postgres"
+/var/lib/pgsql/17/data/log/postgresql-Mon.log:2026-09-30 21:55:42.884 -03 [8978] FATAL:  autenticação do tipo senha falhou para o usuário "postgres"
+[postgres@localhost ~]$ 
+
+```
+
+
+e. Procurnado mensagens relacionadas a conexões:
+
+
+```text
+
+
+[postgres@localhost ~]$ grep -iE "connection|disconnection|authentication" /var/lib/pgsql/17/data/log/*.log
+[postgres@localhost ~]$ 
+
+```
+
+
+Interpretando os resultados:
+- Mensagens de autovacuum indicam operações de manutenção automática registradas.
+- Mensagens de VACUUM podem indicar manutenção manual ou automática.
+- ERROR indica erros durante operações.
+- FATAL indica uma falha que impede a continuação de determinada operação ou conexão.
+- PANIC indica uma falha grave do servidor.
+- Mensagens de conexão ajudam a investigar abertura e encerramento de sessões.
+
+
+
+7.
