@@ -4091,3 +4091,29 @@ Quando log_directory contém um caminho relativo, ele é interpretado em relaç�
 
 ```text
    
+appdb=# \q
+[postgres@localhost ~]$ ls -lh /var/lib/pgsql/17/data/log/
+total 28K
+-rw-------. 1 postgres postgres 1,8K dez  7 12:31 postgresql-Fri.log
+-rw-------. 1 postgres postgres 5,3K set 30 21:55 postgresql-Mon.log
+-rw-------. 1 postgres postgres  420 dez  8 12:40 postgresql-Sat.log
+-rw-------. 1 postgres postgres    0 nov  9 18:38 postgresql-Sun.log
+-rw-------. 1 postgres postgres 1,8K dez  4 15:15 postgresql-Thu.log
+-rw-------. 1 postgres postgres 2,1K dez  9 15:55 postgresql-Tue.log
+-rw-------. 1 postgres postgres 1,7K dez  9 16:55 postgresql-Wed.log
+[postgres@localhost ~]$ 
+
+
+```
+
+
+Esse comando apresenta:
+- nome dos arquivos;
+- tamanho;
+- permissões;
+- data de modificação.
+
+
+6. Visualizando o conteúdo de um arquivo:
+
+
