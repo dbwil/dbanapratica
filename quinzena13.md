@@ -4434,5 +4434,51 @@ d
 
 ```
 
+11. Consultando no banco correto
+
+A view pg_stat_user_tables apresenta estatísticas das tabelas do banco ao qual eu estou conectado. Ela não reúne automaticamente as tabelas de todos os bancos da instância.
+
+Como sminhas tabelas de laboratório estão no appdb, precisei consultar esse banco.
 
 
+
+```text
+postgres=# \q
+[root@localhost pgsql]# sudo -u postgres psql -d appdb
+psql (17.11)
+Digite "help" para obter ajuda.
+
+appdb=# SELECT current_database();
+ current_database 
+------------------
+ appdb
+(1 linha)
+
+appdb=# SELECT
+    schemaname,
+    relname,
+    n_live_tup,
+    n_dead_tup,
+    last_vacuum,
+    last_autovacuum,
+    last_analyze,
+    last_autoanalyze
+FROM pg_stat_user_tables
+ORDER BY relname;
+ schemaname |  relname   | n_live_tup | n_dead_tup |          last_vacuum   
+       |        last_autovacuum        |         last_analyze          |    
+   last_autoanalyze        
+------------+------------+------------+------------+------------------------
+-------+-------------------------------+-------------------------------+----
+---------------------------
+ app        | mvcc_teste |        900 |          0 | 2026-12-09 16:51:39.224
+628-03 | 2026-12-09 16:38:05.317469-03 | 2026-12-09 16:51:39.237425-03 | 202
+6-12-09 16:37:05.310652-03
+ app        | pessoas    |          0 |          0 |                        
+       |                               |                               | 
+(2 linhas)
+
+appdb=# 
+
+
+```
