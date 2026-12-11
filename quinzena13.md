@@ -4269,10 +4269,67 @@ No journal files were opened due to insufficient permissions.
 O comando não conseguiu abrir nenhum arquivo de log porque o usuário postgres não tem permissão de leitura neles.
 
 
-b. Saindo do usuário postgres (exit) para voltar ao seu usuário root.
+b. Saindo do usuário postgres (exit) para voltar ao meu usuário root.
 
 
 ```text
+
+[postgres@localhost ~]$ su
+Senha: 
+[root@localhost pgsql]#
+
+```
+
+c. Investigando o serviço PostgreSQL com usuário root.
+
+```text
+[root@localhost pgsql]# journalctl -u postgresql-17 --no-pager -n 50
+dez 04 15:19:17 localhost.localdomain systemd[1]: Starting PostgreSQL 17 database server...
+dez 04 15:19:18 localhost.localdomain postgres[984]: 2026-12-04 15:19:18.447 -03 [984] LOG:  redirecionando saída do log para processo coletor de log
+dez 04 15:19:18 localhost.localdomain postgres[984]: 2026-12-04 15:19:18.447 -03 [984] DICA:  Saída futura do log aparecerá no diretório "log".
+dez 04 15:19:18 localhost.localdomain systemd[1]: Started PostgreSQL 17 database server.
+[root@localhost pgsql]# 
+
+```
+
+d. Procurando erros:
+
+
+```text
+[root@localhost pgsql]# journalctl -u postgresql-17 --no-pager | grep -iE "error|fatal|panic"
+[root@localhost pgsql]# 
+
+
+```
+
+e. Procurando mensagens de inicialização e encerramento.
+
+
+```text
+
+[root@localhost pgsql]# journalctl -u postgresql-17 --no-pager | grep -iE "starting|started|stopping|stopped"
+dez 04 15:19:17 localhost.localdomain systemd[1]: Starting PostgreSQL 17 database server...
+dez 04 15:19:18 localhost.localdomain systemd[1]: Started PostgreSQL 17 database server.
+[root@localhost pgsql]# 
+
+
+```
+
+f. Visualizando mensagens recentes continuamente.
+
+```text
+
+[root@localhost pgsql]# journalctl -u postgresql-17 -f
+dez 04 15:19:17 localhost.localdomain systemd[1]: Starting PostgreSQL 17 database server...
+dez 04 15:19:18 localhost.localdomain postgres[984]: 2026-12-04 15:19:18.447 -03 [984] LOG:  redirecionando saída do log para processo coletor de log
+dez 04 15:19:18 localhost.localdomain postgres[984]: 2026-12-04 15:19:18.447 -03 [984] DICA:  Saída futura do log aparecerá no diretório "log".
+dez 04 15:19:18 localhost.localdomain systemd[1]: Started PostgreSQL 17 database server.
+
+```
+
+
+8.
+
 
 
 
