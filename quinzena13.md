@@ -851,13 +851,13 @@ Observe também que a localização dos logs depende da configuração da instâ
 
 ## Checklist
 
-- [ ] Parâmetros de logging pesquisados.
-- [ ] Valores atuais identificados.
-- [ ] Necessidade de reload ou restart pesquisada.
-- [ ] Logs consultados.
-- [ ] Mensagens de manutenção investigadas.
-- [ ] Eventos de autovacuum pesquisados.
-- [ ] Diário de bordo atualizado.
+- [x] Parâmetros de logging pesquisados.
+- [x] Valores atuais identificados.
+- [x] Necessidade de reload ou restart pesquisada.
+- [x] Logs consultados.
+- [x] Mensagens de manutenção investigadas.
+- [x] Eventos de autovacuum pesquisados.
+- [x] Diário de bordo atualizado.
 
 ---
 
@@ -4482,3 +4482,147 @@ appdb=#
 
 
 ```
+
+
+# Atividade 8 - Conhecendo as estatísticas de I/O e utilização do banco
+
+
+1. Entrando no usuário postgres
+
+```text
+[root@localhost wsantos]# su - postgres
+[postgres@localhost ~]$ 
+
+```
+
+Explicação:
+- su: significa switch user, ou seja, trocar de usuário.
+- -: carrega o ambiente de login do usuário escolhido.
+- postgres: é o usuário administrativo do PostgreSQL no Linux.
+
+
+2. Abrindo o banco appdb
+
+```text
+
+[postgres@localhost ~]$ psql -d appdb
+psql (17.11)
+Digite "help" para obter ajuda.
+
+appdb=# 
+
+```
+
+Explicação:
+
+- psql: é o terminal interativo do PostgreSQL.
+- -d: indica qual banco de dados queremos acessar.
+- appdb: é o nome do banco que você já utiliza nas atividades.
+
+O appdb=# indica que estou conectado ao banco.
+
+
+2.1. Confirmando o ambiente
+
+```text
+appdb=# SELECT current_database();
+ current_database 
+------------------
+ appdb
+(1 linha)
+
+appdb=# 
+
+```
+
+Explicação:
+- SELECT: solicita a consulta de uma informação.
+- current_database(): é uma função que retorna o nome do banco atualmente conectado.
+- ;: encerra o comando SQL.
+
+
+2.2 Consultando a versão do PostgreSQL
+
+
+```text
+
+appdb=# SELECT version();
+                                                  version                   
+                                
+----------------------------------------------------------------------------
+--------------------------------
+ PostgreSQL 17.11 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 11.5.0 20240
+719 (Red Hat 11.5.0-14), 64-bit
+(1 linha)
+
+appdb=# 
+
+```
+A função version() retorna informações sobre a versão do PostgreSQL em execução.
+
+
+
+3. Entendendo a coleta de estatísticas, consultando as estatísticas, precisamos saber se o PostgreSQL está coletando as informações necessárias.
+
+
+```text
+
+ PostgreSQL 17.11 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 11.5.0 20240
+719 (Red Hat 11.5.0-14), 64-bit
+(1 linha)
+
+appdb=# SHOW track_counts;
+ track_counts 
+--------------
+ on
+(1 linha)
+
+appdb=# 
+
+```
+
+O que é track_counts?
+
+É uma configuração que controla a coleta de estatísticas de atividade do banco.
+
+Quando está on, o PostgreSQL coleta contagens utilizadas em estatísticas como as de tabelas e bancos de dados.
+
+
+
+3.1 Verificando o tempo gasto em operações de I/O.
+
+```text
+appdb=# SHOW track_io_timing;
+ track_io_timing 
+-----------------
+ off
+(1 linha)
+
+appdb=# ]
+
+```
+Essa configuração controla a coleta de informações sobre o tempo gasto em operações de I/O.
+
+
+
+3.2 Conferindo o tamanho dos blocos
+
+```text
+
+appdb=# SHOW block_size;
+ block_size 
+------------
+ 8192
+(1 linha)
+
+appdb=# 
+
+```
+
+O comando SHOW consulta configurações do PostgreSQL.
+
+block_size informa o tamanho de cada bloco em bytes.
+
+
+
+
