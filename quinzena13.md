@@ -5004,12 +5004,4 @@ Significa:
 Isso é importante porque pg_stat_database apresenta informações de vários bancos do mesmo servidor.
 
 
-Parte 5 – Registrando as estatísticas iniciais (ANTES)
-
-Agora vamos preparar a comparação.
-
-Antes de criar nossa tabela de teste, precisamos registrar o estado atual das estatísticas.
-
-Essa etapa é importante porque queremos identificar o que mudou depois das operações.
-
-
+5. Criando a tabela de teste
