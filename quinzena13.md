@@ -4751,20 +4751,87 @@ Portanto, a leitura completa é:
 "Selecione todas as colunas da view pg_stat_io."
 
 Entendendo as principais colunas
-Coluna	O que significa
-backend_type	Tipo de processo que realizou a operação.
-object	Tipo de objeto envolvido na operação.
-context	Contexto em que ocorreu o I/O.
-reads	Quantidade de operações de leitura.
-read_time	Tempo gasto nas leituras, em milissegundos.
-writes	Quantidade de operações de escrita.
-write_time	Tempo gasto nas escritas, em milissegundos.
-writebacks	Quantidade de solicitações de gravação de páginas modificadas.
-extends	Quantidade de operações de extensão de arquivos de relação.
-hits	Quantidade de blocos encontrados nos buffers compartilhados.
-evictions	Quantidade de blocos removidos dos buffers.
-reuses	Quantidade de blocos reutilizados durante operações de I/O.
-fsyncs	Quantidade de operações de sincronização.
-fsync_time	Tempo gasto nas sincronizações.
-op_bytes	Tamanho em bytes de cada unidade de operação.
-4.2
+### Entendendo as principais colunas (`pg_stat_io`)
+
+| Coluna | O que significa |
+| :--- | :--- |
+| `backend_type` | Tipo de processo que realizou a operação. |
+| `object` | Tipo de objeto envolvido na operação. |
+| `context` | Contexto em que ocorreu o I/O. |
+| `reads` | Quantidade de operações de leitura. |
+| `read_time` | Tempo gasto nas leituras, em milissegundos. |
+| `writes` | Quantidade de operações de escrita. |
+| `write_time` | Tempo gasto nas escritas, em milissegundos. |
+| `writebacks` | Quantidade de solicitações de gravação de páginas modificadas. |
+| `extends` | Quantidade de operações de extensão de arquivos de relação. |
+| `hits` | Quantidade de blocos encontrados nos buffers compartilhados. |
+| `evictions` | Quantidade de blocos removidos dos buffers. |
+| `reuses` | Quantidade de blocos reutilizados durante operações de I/O. |
+| `fsyncs` | Quantidade de operações de sincronização. |
+| `fsync_time` | Tempo gasto nas sincronizações. |
+| `op_bytes` | Tamanho em bytes de cada unidade de operação. |
+
+
+
+
+4.2 Consultando as estatísticas de forma organizada
+
+
+ ```text
+appdb=# SELECT
+    backend_type,
+    object,
+    context,
+    reads,
+    writes,
+    extends,
+    hits,
+    evictions,
+    reuses,
+    fsyncs
+FROM pg_stat_io
+ORDER BY backend_type, object, context;
+    backend_type     |    object     |  context  | reads | writes | extends |  hits  | evictions | reuses | fsyncs 
+---------------------+---------------+-----------+-------+--------+---------+--------+-----------+--------+--------
+ autovacuum launcher | relation      | bulkread  |     0 |      0 |         |      0 |         0 |      0 |       
+ autovacuum launcher | relation      | normal    |     1 |      0 |         |    338 |         0 |        |      0
+ autovacuum worker   | relation      | bulkread  |     0 |      0 |         |      0 |         0 |      0 |       
+ autovacuum worker   | relation      | normal    |   181 |      0 |       1 | 359747 |         0 |        |      0
+ autovacuum worker   | relation      | vacuum    |     0 |      0 |       0 |     93 |         0 |      0 |       
+ background worker   | relation      | bulkread  |     0 |      0 |         |      0 |         0 |      0 |       
+ background worker   | relation      | bulkwrite |     0 |      0 |       0 |      0 |         0 |      0 |       
+ background worker   | relation      | normal    |     0 |      0 |       0 |      0 |         0 |        |      0
+ background worker   | relation      | vacuum    |     0 |      0 |       0 |      0 |         0 |      0 |       
+ background worker   | temp relation | normal    |     0 |      0 |       0 |      0 |         0 |        |       
+ background writer   | relation      | normal    |       |      0 |         |        |           |        |      0
+ checkpointer        | relation      | normal    |       |    145 |         |        |           |        |     88
+ client backend      | relation      | bulkread  |     0 |      0 |         |      0 |         0 |      0 |       
+ client backend      | relation      | bulkwrite |     0 |      0 |       0 |      0 |         0 |      0 |       
+ client backend      | relation      | normal    |   676 |      0 |      30 |  23501 |         0 |        |      0
+ client backend      | relation      | vacuum    |     0 |      0 |       0 |     74 |         0 |      0 |       
+ client backend      | temp relation | normal    |     0 |      0 |       0 |      0 |         0 |        |       
+ slotsync worker     | relation      | bulkread  |     0 |      0 |         |      0 |         0 |      0 |       
+ slotsync worker     | relation      | bulkwrite |     0 |      0 |       0 |      0 |         0 |      0 |       
+ slotsync worker     | relation      | normal    |     0 |      0 |       0 |      0 |         0 |        |      0
+ slotsync worker     | relation      | vacuum    |     0 |      0 |       0 |      0 |         0 |      0 |       
+ slotsync worker     | temp relation | normal    |     0 |      0 |       0 |      0 |         0 |        |       
+ standalone backend  | relation      | bulkread  |     0 |      0 |         |      0 |         0 |      0 |       
+ standalone backend  | relation      | bulkwrite |     0 |      0 |       0 |      0 |         0 |      0 |       
+ standalone backend  | relation      | normal    |     0 |      0 |       0 |      0 |         0 |        |      0
+ standalone backend  | relation      | vacuum    |     0 |      0 |       0 |      0 |         0 |      0 |       
+ startup             | relation      | bulkread  |     0 |      0 |         |      0 |         0 |      0 |       
+ startup             | relation      | bulkwrite |     0 |      0 |       0 |      0 |         0 |      0 |       
+ startup             | relation      | normal    |     0 |      0 |       0 |      0 |         0 |        |      0
+ startup             | relation      | vacuum    |     0 |      0 |       0 |      0 |         0 |      0 |       
+ walsender           | relation      | bulkread  |     0 |      0 |         |      0 |         0 |      0 |       
+ walsender           | relation      | bulkwrite |     0 |      0 |       0 |      0 |         0 |      0 |       
+ walsender           | relation      | normal    |     0 |      0 |       0 |      0 |         0 |        |      0
+ walsender           | relation      | vacuum    |     0 |      0 |       0 |      0 |         0 |      0 |       
+ walsender           | temp relation | normal    |     0 |      0 |       0 |      0 |         0 |        |       
+(35 linhas)
+
+appdb=# 
+
+
+ ```
+
