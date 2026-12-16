@@ -4835,3 +4835,113 @@ appdb=#
 
  ```
 
+4.3 Consultando a estrutura
+
+
+
+```text
+appdb=# \d pg_stat_database
+                           Visão "pg_catalog.pg_stat_database"
+          Coluna          |           Tipo           | Ordenação | Pode ser nulo | Padrão 
+--------------------------+--------------------------+-----------+---------------+--------
+ datid                    | oid                      |           |               | 
+ datname                  | name                     |           |               | 
+ numbackends              | integer                  |           |               | 
+ xact_commit              | bigint                   |           |               | 
+ xact_rollback            | bigint                   |           |               | 
+ blks_read                | bigint                   |           |               | 
+ blks_hit                 | bigint                   |           |               | 
+ tup_returned             | bigint                   |           |               | 
+ tup_fetched              | bigint                   |           |               | 
+ tup_inserted             | bigint                   |           |               | 
+ tup_updated              | bigint                   |           |               | 
+ tup_deleted              | bigint                   |           |               | 
+ conflicts                | bigint                   |           |               | 
+ temp_files               | bigint                   |           |               | 
+ temp_bytes               | bigint                   |           |               | 
+ deadlocks                | bigint                   |           |               | 
+ checksum_failures        | bigint                   |           |               | 
+ checksum_last_failure    | timestamp with time zone |           |               | 
+ blk_read_time            | double precision         |           |               | 
+ blk_write_time           | double precision         |           |               | 
+ session_time             | double precision         |           |               | 
+ active_time              | double precision         |           |               | 
+ idle_in_transaction_time | double precision         |           |               | 
+ sessions                 | bigint                   |           |               | 
+ sessions_abandoned       | bigint                   |           |               | 
+ sessions_fatal           | bigint                   |           |               | 
+ sessions_killed          | bigint                   |           |               | 
+ stats_reset              | timestamp with time zone |           |               | 
+
+appdb=# 
+
+
+ ```
+
+Enquanto pg_stat_io permite investigar as operações de I/O por processo, objeto e contexto, pg_stat_database apresenta estatísticas gerais de cada banco de dados.
+
+Ela ajuda a responder perguntas como:
+- Quantos blocos foram lidos?
+- Quantos blocos estavam no cache?
+- Quantas transações foram confirmadas?
+- Quantas transações foram desfeitas?
+- Quantas linhas foram inseridas?
+- Quantos deadlocks aconteceram?
+
+### Entendendo os blocos lidos
+
+A coluna **`blks_read`** contabiliza a quantidade de blocos que precisaram ser solicitados ao sistema operacional para leitura.
+
+**Exemplo:**
+- `blks_read`: `150`
+
+Isso significa que foram contabilizadas 150 leituras de blocos para aquele banco.
+
+> **Atenção:** não podemos afirmar que foram 150 acessos físicos ao disco. O sistema operacional pode ter atendido essas solicitações utilizando seu próprio cache.
+
+### 4.4. Entendendo os blocos encontrados em cache
+
+A coluna **`blks_hit`** contabiliza os blocos encontrados nos *buffers* compartilhados do PostgreSQL.
+
+**Exemplo:**
+- `blks_hit`: `950`
+
+Isso significa que foram registrados 950 acertos nos *buffers* compartilhados. Quanto mais blocos são encontrados nos *buffers*, menos solicitações de leitura precisam ser feitas ao sistema operacional.
+
+Podemos calcular uma proporção chamada **cache hit ratio**:
+
+$$\text{Cache hit ratio} = \frac{\text{blks\_hit}}{\text{blks\_hit} + \text{blks\_read}} \times 100$$
+
+Ela indica a proporção de blocos encontrados nos *buffers* compartilhados entre os blocos contabilizados como encontrados ou lidos.
+
+> Não é um indicador absoluto de desempenho: precisa ser analisado junto com o volume de dados, o tipo de consulta e o comportamento do sistema.
+
+### 4.5. Entendendo as transações
+
+Duas colunas importantes:
+
+- **`xact_commit`:** conta as transações confirmadas.
+- **`xact_rollback`:** conta as transações desfeitas.
+
+Imagine:
+- Uma operação executada com sucesso e confirmada aumenta o contador de *commits*.
+- Uma transação desfeita por `ROLLBACK` aumenta o contador de *rollbacks*.
+
+O PostgreSQL utiliza transações para garantir a consistência das operações.
+
+### Entendendo os conflitos e deadlocks
+
+- **`conflicts`:** contabiliza conflitos de recuperação em servidores *standby* que provocam cancelamentos de consultas.
+- **`deadlocks`:** contabiliza situações em que duas ou mais transações ficam aguardando recursos bloqueados umas pelas outras, formando um ciclo de dependência.
+
+**Exemplo conceitual:**
+- Transação A espera por um recurso que está bloqueado pela transação B.
+- Transação B espera por um recurso que está bloqueado pela transação A.
+- Nenhuma consegue continuar.
+
+Isso caracteriza um *deadlock*. O PostgreSQL detecta essa situação e aborta uma das transações para permitir que o sistema prossiga.
+
+> **Importante:** um valor zero em `conflicts` ou `deadlocks` significa apenas que não foram contabilizadas ocorrências no período registrado.
+
+
+4.4 Consultando as estatísticas do appdb
