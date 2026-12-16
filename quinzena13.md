@@ -4728,5 +4728,43 @@ FROM pg_stat_io;
  ```
 
 
+Explicar cada parte do comando executado:
 
+SELECT
 
+É a instrução SQL utilizada para consultar informações.
+
+*
+
+O asterisco significa que queremos todas as colunas disponíveis.
+
+FROM
+
+Indica de onde os dados serão consultados.
+
+pg_stat_io
+
+É a view que contém as estatísticas de I/O.
+
+Portanto, a leitura completa é:
+
+"Selecione todas as colunas da view pg_stat_io."
+
+Entendendo as principais colunas
+Coluna	O que significa
+backend_type	Tipo de processo que realizou a operação.
+object	Tipo de objeto envolvido na operação.
+context	Contexto em que ocorreu o I/O.
+reads	Quantidade de operações de leitura.
+read_time	Tempo gasto nas leituras, em milissegundos.
+writes	Quantidade de operações de escrita.
+write_time	Tempo gasto nas escritas, em milissegundos.
+writebacks	Quantidade de solicitações de gravação de páginas modificadas.
+extends	Quantidade de operações de extensão de arquivos de relação.
+hits	Quantidade de blocos encontrados nos buffers compartilhados.
+evictions	Quantidade de blocos removidos dos buffers.
+reuses	Quantidade de blocos reutilizados durante operações de I/O.
+fsyncs	Quantidade de operações de sincronização.
+fsync_time	Tempo gasto nas sincronizações.
+op_bytes	Tamanho em bytes de cada unidade de operação.
+4.2
