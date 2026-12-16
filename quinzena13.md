@@ -4624,5 +4624,109 @@ O comando SHOW consulta configurações do PostgreSQL.
 block_size informa o tamanho de cada bloco em bytes.
 
 
+4. Conhecendo a estrutura da view
+
+   
+Uma view é uma visão dos dados disponibilizados pelo banco de dados.
+
+Ela funciona como uma consulta previamente organizada que apresenta informações de acordo com sua finalidade. No nosso caso, pg_stat_io é uma view de monitoramento do PostgreSQL.
+
+Ela permite observar estatísticas de operações de entrada e saída realizadas por diferentes processos internos.
+
+ ```text
+  
+appdb=# \d pg_stat_io
+                         Visão "pg_catalog.pg_stat_io"
+     Coluna     |           Tipo           | Ordenação | Pode ser nulo | P
+adrão 
+----------------+--------------------------+-----------+---------------+--
+------
+ backend_type   | text                     |           |               | 
+ object         | text                     |           |               | 
+ context        | text                     |           |               | 
+ reads          | bigint                   |           |               | 
+ read_time      | double precision         |           |               | 
+ writes         | bigint                   |           |               | 
+ write_time     | double precision         |           |               | 
+ writebacks     | bigint                   |           |               | 
+ writeback_time | double precision         |           |               | 
+ extends        | bigint                   |           |               | 
+ extend_time    | double precision         |           |               | 
+ op_bytes       | bigint                   |           |               | 
+ hits           | bigint                   |           |               | 
+ evictions      | bigint                   |           |               | 
+ reuses         | bigint                   |           |               | 
+ fsyncs         | bigint                   |           |               | 
+ fsync_time     | double precision         |           |               | 
+ stats_reset    | timestamp with time zone |           |               | 
+
+appdb=# 
+
+
+```
+Entendendo o comando:
+
+- \d: comando interno do psql utilizado para descrever objetos do banco.
+- pg_stat_io: nome da view que queremos investigar.
+O resultado apresentará as colunas disponíveis, seus tipos e a estrutura da view.
+
+  
+4.1 Consultando todas as informações da view
+
+
+ ```text
+
+appdb=# SELECT *
+FROM pg_stat_io;
+    backend_type     |    object     |  context  | reads | read_time | writes | write_time | writebacks | writeback_time | extends | extend_time | op_bytes | 
+ hits  | evictions | reuses | fsyncs | fsync_time |          stats_reset          
+---------------------+---------------+-----------+-------+-----------+--------+------------+------------+----------------+---------+-------------+----------+-
+-------+-----------+--------+--------+------------+-------------------------------
+ client backend      | relation      | bulkread  |     0 |         0 |      0 |          0 |          0 |              0 |         |             |     8192 | 
+     0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ client backend      | relation      | bulkwrite |     0 |         0 |      0 |          0 |          0 |              0 |       0 |           0 |     8192 | 
+     0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ client backend      | relation      | normal    |   674 |         0 |      0 |          0 |          0 |              0 |      30 |           0 |     8192 | 
+ 23487 |         0 |        |      0 |          0 | 2026-12-03 16:08:39.763678-03
+ client backend      | relation      | vacuum    |     0 |         0 |      0 |          0 |          0 |              0 |       0 |           0 |     8192 | 
+    74 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ client backend      | temp relation | normal    |     0 |         0 |      0 |          0 |            |                |       0 |           0 |     8192 | 
+     0 |         0 |        |        |            | 2026-12-03 16:08:39.763678-03
+ autovacuum launcher | relation      | bulkread  |     0 |         0 |      0 |          0 |          0 |              0 |         |             |     8192 | 
+     0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ autovacuum launcher | relation      | normal    |     1 |         0 |      0 |          0 |          0 |              0 |         |             |     8192 | 
+   338 |         0 |        |      0 |          0 | 2026-12-03 16:08:39.763678-03
+ autovacuum worker   | relation      | bulkread  |     0 |         0 |      0 |          0 |          0 |              0 |         |             |     8192 | 
+     0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ autovacuum worker   | relation      | normal    |   181 |         0 |      0 |          0 |          0 |              0 |       1 |           0 |     8192 | 
+357381 |         0 |        |      0 |          0 | 2026-12-03 16:08:39.763678-03
+ autovacuum worker   | relation      | vacuum    |     0 |         0 |      0 |          0 |          0 |              0 |       0 |           0 |     8192 | 
+    93 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ background worker   | relation      | bulkread  |     0 |         0 |      0 |          0 |          0 |              0 |         |             |     8192 | 
+     0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ background worker   | relation      | bulkwrite |     0 |         0 |      0 |          0 |          0 |              0 |       0 |           0 |     8192 | 
+     0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ background worker   | relation      | normal    |     0 |         0 |      0 |          0 |          0 |              0 |       0 |           0 |     8192 | 
+     0 |         0 |        |      0 |          0 | 2026-12-03 16:08:39.763678-03
+ background worker   | relation      | vacuum    |     0 |         0 |      0 |          0 |          0 |              0 |       0 |           0 |     8192 | 
+     0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ background worker   | temp relation | normal    |     0 |         0 |      0 |          0 |            |                |       0 |           0 |     8192 | 
+     0 |         0 |        |        |            | 2026-12-03 16:08:39.763678-03
+ walsender           | relation      | bulkread  |     0 |         0 |      0 |          0 |          0 |              0 |         |             |     8192 | 
+     0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ walsender           | relation      | bulkwrite |     0 |         0 |      0 |          0 |          0 |              0 |       0 |           0 |     8192 | 
+     0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ walsender           | relation      | normal    |     0 |         0 |      0 |          0 |          0 |              0 |       0 |           0 |     8192 | 
+     0 |         0 |        |      0 |          0 | 2026-12-03 16:08:39.763678-03
+ walsender           | relation      | vacuum    |     0 |         0 |      0 |          0 |          0 |              0 |       0 |           0 |     8192 | 
+     0 |         0 |      0 |        |            | 2026-12-03 16:08:39.763678-03
+ walsender           | temp relation | normal    |     0 |         0 |      0 |          0 |            |                |       0 |           0 |     8192 | 
+     0 |         0 |        |        |            | 2026-12-03 16:08:39.763678-03
+ slotsync worker     | relation      | bulkread  |     0 |         0 |      0 |          0 |          0 |              0 |         |             |     8192 | 
+--Mais--
+
+ ```
+
+
 
 
