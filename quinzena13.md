@@ -4945,3 +4945,71 @@ Isso caracteriza um *deadlock*. O PostgreSQL detecta essa situação e aborta um
 
 
 4.4 Consultando as estatísticas do appdb
+
+```text
+
+appdb=# SELECT
+    datname,
+    numbackends,
+    xact_commit,
+    xact_rollback,
+    blks_read,
+    blks_hit,
+    tup_returned,
+    tup_fetched,
+    tup_inserted,
+    tup_updated,
+    tup_deleted,
+    conflicts,
+    deadlocks,
+    blk_read_time,
+    blk_write_time
+FROM pg_stat_database
+WHERE datname = current_database();
+ datname | numbackends | xact_commit | xact_rollback | blks_read | blks_hit | tup_returned | tup_fetched | tup_inserted | tup_updated | tup_deleted | conflict
+s | deadlocks | blk_read_time | blk_write_time 
+---------+-------------+-------------+---------------+-----------+----------+--------------+-------------+--------------+-------------+-------------+---------
+--+-----------+---------------+----------------
+ appdb   |           1 |        4197 |             1 |       546 |   174398 |      1859319 |       37279 |         1240 |         623 |         300 |         
+0 |         0 |             0 |              0
+(1 linha)
+
+appdb=# 
+
+
+```
+
+Entendendo os comandos novos.
+
+WHERE
+
+É uma cláusula utilizada para filtrar os resultados.
+
+datname
+
+É a coluna que identifica o nome do banco.
+
+current_database()
+
+É a função que retorna o banco ao qual estamos conectados.
+
+Portanto:
+
+WHERE datname = current_database()
+
+Significa:
+
+"Mostre somente as estatísticas do banco em que estou conectado."
+
+Isso é importante porque pg_stat_database apresenta informações de vários bancos do mesmo servidor.
+
+
+Parte 5 – Registrando as estatísticas iniciais (ANTES)
+
+Agora vamos preparar a comparação.
+
+Antes de criar nossa tabela de teste, precisamos registrar o estado atual das estatísticas.
+
+Essa etapa é importante porque queremos identificar o que mudou depois das operações.
+
+
