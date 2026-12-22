@@ -5409,3 +5409,24 @@ Por exemplo, uma taxa elevada indica que muitos blocos foram encontrados no cach
 
 
 
+1. O que é I/O em um banco de dados?
+
+I/O significa Input/Output, ou entrada e saída de dados. No PostgreSQL, representa operações de leitura e gravação de informações entre a memória e o sistema de armazenamento. Essas operações acontecem durante consultas, inserções, atualizações, exclusões e processos internos do banco.
+
+2. Qual é a diferença entre uma leitura realizada no cache e uma leitura realizada no disco?
+
+A leitura no cache acontece quando o PostgreSQL encontra o bloco de dados na memória compartilhada (shared_buffers), evitando solicitar uma nova leitura ao sistema operacional. Já quando o bloco não está no cache, o PostgreSQL solicita sua leitura ao sistema operacional. Essa leitura pode ser atendida pelo cache do próprio sistema operacional ou pelo dispositivo de armazenamento físico.
+
+3. O que significa quando um bloco é encontrado no cache?
+
+Significa que o PostgreSQL encontrou o bloco de dados na memória compartilhada, sem precisar solicitar uma nova leitura ao sistema operacional. Essa ocorrência é contabilizada como um hit e pode reduzir o tempo necessário para acessar os dados.
+
+4. Como as estatísticas de I/O ajudam a identificar problemas de desempenho?
+
+Elas permitem acompanhar operações de leitura, escrita, acertos no cache, gravações e sincronizações. Com essas informações, o administrador pode investigar possíveis gargalos, identificar padrões de acesso e avaliar se o banco está realizando muitas leituras ou aproveitando adequadamente a memória.
+
+5. Por que as estatísticas de I/O não devem ser analisadas isoladamente?
+
+Porque o desempenho do banco depende de vários fatores, como consultas executadas, índices, quantidade de dados, memória disponível, armazenamento e volume de acessos. Uma estatística isolada não explica necessariamente a causa de um problema. É preciso relacionar os indicadores com o comportamento geral do banco.
+
+
