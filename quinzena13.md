@@ -5369,4 +5369,43 @@ appdb=#
 
 ```
 
+Comparndo com os valores iniciais que foi registrado.
+
+O que observar:
+- xact_commit: quantidade de transações confirmadas.
+- blks_read: blocos solicitados para leitura.
+- blks_hit: blocos encontrados no cache.
+- tup_inserted: tuplas inseridas.
+- tup_updated: tuplas atualizadas.
+- tup_deleted: tuplas excluídas.
+- deadlocks: quantidade de deadlocks registrados.
+
+8. Calculando a taxa de acerto do cache
+
+```text
+appdb=# SELECT
+    datname,
+    blks_read,
+    blks_hit,
+    ROUND(
+        100.0 * blks_hit /
+        NULLIF(blks_hit + blks_read, 0),
+        2
+    ) AS cache_hit_ratio
+FROM pg_stat_database
+WHERE datname = current_database();
+ datname | blks_read | blks_hit | cache_hit_ratio 
+---------+-----------+----------+-----------------
+ appdb   |       558 |   255209 |           99.78
+(1 linha)
+
+appdb=# 
+
+```
+
+Esse cálculo mostra a porcentagem de blocos encontrados no cache em relação ao total de blocos contabilizados entre leituras e acertos.
+
+Por exemplo, uma taxa elevada indica que muitos blocos foram encontrados no cache compartilhado do PostgreSQL.
+
+
 
