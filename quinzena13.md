@@ -5324,3 +5324,49 @@ appdb=#
 
 ```
 
+Comparndo com a consulta inicial:
+- reads: operações de leitura.
+- writes: operações de escrita.
+- extends: operações de extensão de arquivos de relações.
+- hits: blocos encontrados no cache.
+- evictions: blocos retirados do cache.
+- reuses: reutilizações de buffers.
+- fsyncs: operações de sincronização dos dados com o armazenamento.
+
+
+
+7. Consultando novamente as estatísticas do banco
+
+```text
+
+appdb=# SELECT
+    datname,
+    numbackends,
+    xact_commit,
+    xact_rollback,
+    blks_read,
+    blks_hit,
+    tup_returned,
+    tup_fetched,
+    tup_inserted,
+    tup_updated,
+    tup_deleted,
+    conflicts,
+    deadlocks,
+    blk_read_time,
+    blk_write_time
+FROM pg_stat_database
+WHERE datname = current_database();
+ datname | numbackends | xact_commit | xact_rollback | blks_read | blks_hit | tup_returned | tup_fetched | tup_inserted | tup_updated | tup_deleted | conflict
+s | deadlocks | blk_read_time | blk_write_time 
+---------+-------------+-------------+---------------+-----------+----------+--------------+-------------+--------------+-------------+-------------+---------
+--+-----------+---------------+----------------
+ appdb   |           1 |        5782 |             1 |       558 |   254913 |      2576351 |       49615 |         6280 |         726 |         351 |         
+0 |         0 |             0 |              0
+(1 linha)
+
+appdb=# 
+
+```
+
+
