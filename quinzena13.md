@@ -5005,3 +5005,85 @@ Isso é importante porque pg_stat_database apresenta informações de vários ba
 
 
 5. Criando a tabela de teste
+
+```text
+
+appdb=# CREATE TABLE app.io_teste_atividade8 (
+    id SERIAL PRIMARY KEY,
+    descricao VARCHAR(100),
+    valor NUMERIC(10,2)
+);
+CREATE TABLE
+appdb=# 
+
+```
+
+Entendendo o comando:
+- CREATE TABLE: cria uma tabela.
+- app.io_teste_atividade8: nome da tabela dentro do schema app.
+- id SERIAL: cria um identificador numérico com incremento automático.
+- PRIMARY KEY: define o identificador único de cada registro.
+- descricao VARCHAR(100): armazena texto de até 100 caracteres.
+- valor NUMERIC(10,2): armazena números com até duas casas decimais.
+
+5.1 Conferindo a estrutura
+
+```text
+appdb=# \d app.io_teste_atividade8
+                                           Tabela "app.io_teste_atividade8"
+  Coluna   |          Tipo          | Ordenação | Pode ser nulo |                       Padrão                        
+-----------+------------------------+-----------+---------------+-----------------------------------------------------
+ id        | integer                |           | not null      | nextval('app.io_teste_atividade8_id_seq'::regclass)
+ descricao | character varying(100) |           |               | 
+ valor     | numeric(10,2)          |           |               | 
+Índices:
+    "io_teste_atividade8_pkey" PRIMARY KEY, btree (id)
+
+5.2 Conferindo se a tabela está vazia
+
+```text
+
+appdb=# SELECT COUNT(*) FROM app.io_teste_atividade8;
+ count 
+-------
+     0
+(1 linha)
+
+appdb=# 
+
+```
+
+5.3 Inserindo 5.000 registros  a tabela
+
+```text
+
+
+appdb=# INSERT INTO app.io_teste_atividade8 (descricao, valor)
+SELECT
+    'Registro ' || n,
+    n * 10.50
+FROM generate_series(1, 5000) AS n;
+INSERT 0 5000
+appdb=# 
+
+```
+Entendendo o comando:
+- INSERT INTO: insere dados na tabela.
+- generate_series(1, 5000): gera uma sequência de números de 1 até 5.000.
+- 'Registro ' || n: junta o texto Registro ao número gerado.
+- n * 10.50: calcula o valor de cada registro.
+
+  
+5.4 Conferindo se a tabela foi preenchida
+
+```text
+appdb=# SELECT COUNT(*) FROM app.io_teste_atividade8;
+ count 
+-------
+  5000
+(1 linha)
+
+appdb=# 
+
+
+```
