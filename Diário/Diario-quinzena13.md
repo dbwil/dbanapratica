@@ -889,3 +889,132 @@ Minha maior dificuldade continua sendo memorizar a quantidade de comandos e par�
 - PostgreSQL 17 — Configuração do autovacuum: https://www.postgresql.org/docs/17/runtime-config-autovacuum.html
 - PostgreSQL 17 — Monitoramento de estatísticas: https://www.postgresql.org/docs/17/monitoring-stats.html
 - PostgreSQL 17 — Manutenção de rotina e VACUUM: https://www.postgresql.org/docs/17/routine-vacuuming.html
+
+
+# Atividade 8 — Conhecendo as estatísticas de I/O e utilização do banco
+
+**Sistema operacional:** Rocky Linux  
+**SGBD:** PostgreSQL 17.11  
+**Banco de dados:** appdb  
+**Schema:** app
+
+## 1. Objetivo
+
+Conhecer e analisar as estatísticas de entrada e saída (I/O) disponibilizadas pelo PostgreSQL, compreendendo o funcionamento das leituras, gravações, utilização do cache e estatísticas de atividade do banco de dados.
+
+## 2. Ambiente e configurações verificadas
+
+Foi realizada a conexão com o usuário `postgres` e com o banco `appdb`.
+
+Resultados:
+
+- Versão: PostgreSQL 17.11.
+- Banco conectado: appdb.
+- `track_counts`: on.
+- `track_io_timing`: off.
+- `block_size`: 8192 bytes (8 KB).
+
+Também foram consultadas as estruturas das views `pg_stat_io` e `pg_stat_database`.
+
+## 3. Atividades realizadas
+
+### Consulta das estatísticas de I/O
+
+Foi utilizada a view `pg_stat_io` para identificar os processos responsáveis pelas operações de leitura, escrita e utilização do cache.
+
+Foram analisados os campos:
+
+- `backend_type`;
+- `object`;
+- `context`;
+- `reads`;
+- `writes`;
+- `extends`;
+- `hits`;
+- `evictions`;
+- `reuses`;
+- `fsyncs`.
+
+Foi possível observar atividades de processos como `client backend`, `autovacuum worker` e `checkpointer`.
+
+### Consulta das estatísticas do banco
+
+Foi utilizada a view `pg_stat_database` para acompanhar transações, blocos lidos, acertos no cache, tuplas retornadas, inseridas, atualizadas e excluídas, conflitos e deadlocks.
+
+### Criação da tabela de teste
+
+Foi criada a tabela `app.io_teste_atividade8`, contendo:
+
+- `id`: identificador automático e chave primária;
+- `descricao`: campo de texto;
+- `valor`: campo numérico.
+
+### Inserção de registros
+
+Foi utilizado o comando `generate_series(1, 5000)` para inserir 5.000 registros automaticamente.
+
+Resultado confirmado: `INSERT 0 5000`.
+
+### Consultas
+
+Foram realizadas consultas utilizando `LIMIT 10` e `BETWEEN 100 AND 200`, além da repetição de uma consulta para observar o comportamento do cache.
+
+### Atualização
+
+Foram atualizados os registros com identificadores entre 100 e 200.
+
+Resultado: `UPDATE 101`.
+
+### Exclusão
+
+Foram excluídos os registros com identificadores entre 100 e 150.
+
+Resultado: `DELETE 51`.
+
+Após a exclusão, foi realizada uma contagem, que confirmou 4.949 registros restantes.
+
+## 4. Comparação das estatísticas
+
+| Indicador | Antes | Depois |
+|---|---:|---:|
+| Transações confirmadas | 4.197 | 5.782 |
+| Transações desfeitas | 1 | 1 |
+| Blocos lidos | 546 | 558 |
+| Blocos encontrados no cache | 174.398 | 254.913 |
+| Tuplas retornadas | 1.859.319 | 2.576.351 |
+| Tuplas consultadas | 37.279 | 49.615 |
+| Tuplas inseridas | 1.240 | 6.280 |
+| Tuplas atualizadas | 623 | 726 |
+| Tuplas excluídas | 300 | 351 |
+| Conflitos | 0 | 0 |
+| Deadlocks | 0 | 0 |
+
+Os valores são estatísticas cumulativas e podem incluir outras atividades realizadas no banco durante o período.
+
+## 5. Resultado da taxa de acerto do cache
+
+Foi executada uma consulta para calcular o `cache_hit_ratio`.
+
+Resultado obtido:
+
+- `blks_read`: 558.
+- `blks_hit`: 255.209.
+- `cache_hit_ratio`: 99,78%.
+
+O resultado demonstra que a grande maioria dos blocos contabilizados foi encontrada no cache compartilhado do PostgreSQL.
+
+## 6. Dificuldades e aprendizados
+
+O principal aprendizado foi compreender a diferença entre operações de leitura (`reads`), blocos encontrados no cache (`hits`) e os indicadores de leitura e cache da view `pg_stat_database`.
+
+Também foi importante entender que as estatísticas são cumulativas e podem ser atualizadas entre consultas, não representando necessariamente apenas as operações realizadas durante o teste.
+
+
+
+## 7. Conclusão
+
+A atividade permitiu compreender como o PostgreSQL disponibiliza informações sobre operações de entrada e saída, utilização do cache, transações e manipulação de registros.
+
+Por meio da criação de uma tabela de teste e da execução de inserções, consultas, atualizações e exclusões, foi possível observar alterações nas estatísticas do banco.
+
+Com isso, foi possível compreender a importância do monitoramento das estatísticas de I/O para acompanhar o comportamento e investigar possíveis problemas de desempenho no PostgreSQL.
