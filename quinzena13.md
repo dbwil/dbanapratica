@@ -5087,3 +5087,120 @@ appdb=#
 
 
 ```
+
+
+5.5 Fazendo consultas de leitura
+
+a. Consultando os dez primeiros registros:
+
+```text
+appdb=# SELECT *
+FROM app.io_teste_atividade8
+LIMIT 10;
+ id |  descricao  | valor  
+----+-------------+--------
+  1 | Registro 1  |  10.50
+  2 | Registro 2  |  21.00
+  3 | Registro 3  |  31.50
+  4 | Registro 4  |  42.00
+  5 | Registro 5  |  52.50
+  6 | Registro 6  |  63.00
+  7 | Registro 7  |  73.50
+  8 | Registro 8  |  84.00
+  9 | Registro 9  |  94.50
+ 10 | Registro 10 | 105.00
+(10 linhas)
+
+appdb=# 
+
+
+```
+
+b. Consultndo um intervalo.
+
+```text
+appdb=# SELECT *
+FROM app.io_teste_atividade8
+WHERE id BETWEEN 100 AND 200;
+ id  |  descricao   |  valor  
+-----+--------------+---------
+ 100 | Registro 100 | 1050.00
+ 101 | Registro 101 | 1060.50
+ 102 | Registro 102 | 1071.00
+ 103 | Registro 103 | 1081.50
+ 104 | Registro 104 | 1092.00
+ 105 | Registro 105 | 1102.50
+ 106 | Registro 106 | 1113.00
+ 107 | Registro 107 | 1123.50
+ 108 | Registro 108 | 1134.00
+ 109 | Registro 109 | 1144.50
+ 110 | Registro 110 | 1155.00
+ 111 | Registro 111 | 1165.50
+ 112 | Registro 112 | 1176.00
+ 113 | Registro 113 | 1186.50
+ 114 | Registro 114 | 1197.00
+ 115 | Registro 115 | 1207.50
+ 116 | Registro 116 | 1218.00
+ 117 | Registro 117 | 1228.50
+ 118 | Registro 118 | 1239.00
+ 119 | Registro 119 | 1249.50
+ 120 | Registro 120 | 1260.00
+ 121 | Registro 121 | 1270.50
+ 122 | Registro 122 | 1281.00
+ 123 | Registro 123 | 1291.50
+ 124 | Registro 124 | 1302.00
+ 125 | Registro 125 | 1312.50
+ 126 | Registro 126 | 1323.00
+ 127 | Registro 127 | 1333.50
+ 128 | Registro 128 | 1344.00
+ 129 | Registro 129 | 1354.50
+ 130 | Registro 130 | 1365.00
+ 131 | Registro 131 | 1375.50
+ 132 | Registro 132 | 1386.00
+ 133 | Registro 133 | 1396.50
+ 134 | Registro 134 | 1407.00
+ 135 | Registro 135 | 1417.50
+ 136 | Registro 136 | 1428.00
+ 137 | Registro 137 | 1438.50
+ 138 | Registro 138 | 1449.00
+--Mais--
+
+```
+
+c. Repitindo primeira consulta:
+
+
+```text
+appdb=# SELECT *
+FROM app.io_teste_atividade8
+LIMIT 10;
+ id |  descricao  | valor  
+----+-------------+--------
+  1 | Registro 1  |  10.50
+  2 | Registro 2  |  21.00
+  3 | Registro 3  |  31.50
+  4 | Registro 4  |  42.00
+  5 | Registro 5  |  52.50
+  6 | Registro 6  |  63.00
+  7 | Registro 7  |  73.50
+  8 | Registro 8  |  84.00
+  9 | Registro 9  |  94.50
+ 10 | Registro 10 | 105.00
+(10 linhas)
+
+appdb=# 
+
+```
+
+Por que repetir?
+
+A primeira consulta pode precisar buscar blocos que ainda não estão no cache do PostgreSQL. Na repetição, é possível que esses blocos já estejam disponíveis na memória compartilhada (shared_buffers), aumentando os hits.
+
+Isso demonstra a diferença entre uma leitura que precisa buscar o bloco e outra que consegue encontrá-lo no cache.
+
+
+
+d. Atualizando registros
+
+
+```text
