@@ -5204,3 +5204,123 @@ d. Atualizando registros
 
 
 ```text
+appdb=# UPDATE app.io_teste_atividade8
+SET valor = valor + 50
+WHERE id BETWEEN 100 AND 200;
+UPDATE 101
+appdb=# 
+
+```
+
+UPDATE 101: Isso acontece porque o intervalo entre 100 e 200, incluindo os dois extremos, contém 101 registros.
+
+
+e. Conferindo se os valores foram aumentados em 50
+
+```text
+appdb=# SELECT *
+FROM app.io_teste_atividade8
+WHERE id BETWEEN 100 AND 105;
+ id  |  descricao   |  valor  
+-----+--------------+---------
+ 100 | Registro 100 | 1100.00
+ 101 | Registro 101 | 1110.50
+ 102 | Registro 102 | 1121.00
+ 103 | Registro 103 | 1131.50
+ 104 | Registro 104 | 1142.00
+ 105 | Registro 105 | 1152.50
+(6 linhas)
+
+appdb=# 
+
+```
+
+f. Excluindo registros
+
+
+```text
+appdb=# DELETE FROM app.io_teste_atividade8
+WHERE id BETWEEN 100 AND 150;
+DELETE 51
+appdb=# 
+```
+
+g. Conferindo a quantidade restante:
+
+```text
+appdb=# DELETE FROM app.io_teste_atividade8
+WHERE id BETWEEN 100 AND 150;
+DELETE 51
+appdb=# SELECT COUNT(*)
+FROM app.io_teste_atividade8;
+ count 
+-------
+  4949
+(1 linha)
+
+appdb=# 
+
+```
+
+No PostgreSQL, o DELETE não significa que os dados desapareceram fisicamente do arquivo imediatamente. Por causa do mecanismo MVCC, as versões antigas das linhas ficam marcadas como tuplas mortas, podendo ser tratadas posteriormente pelo VACUUM.
+
+
+6. Consultando novamente as estatísticas de I/O
+
+```text
+appdb=# SELECT
+    backend_type,
+    object,
+    context,
+    reads,
+    writes,
+    extends,
+    hits,
+    evictions,
+    reuses,
+    fsyncs
+FROM pg_stat_io
+ORDER BY backend_type, object, context;
+    backend_type     |    object     |  context  | reads | writes | extends |  hits  | evictions | reuses | fsyncs 
+---------------------+---------------+-----------+-------+--------+---------+--------+-----------+--------+--------
+ autovacuum launcher | relation      | bulkread  |     0 |      0 |         |      0 |         0 |      0 |       
+ autovacuum launcher | relation      | normal    |     1 |      0 |         |    338 |         0 |        |      0
+ autovacuum worker   | relation      | bulkread  |     0 |      0 |         |      0 |         0 |      0 |       
+ autovacuum worker   | relation      | normal    |   185 |      0 |       2 | 505483 |         0 |        |      0
+ autovacuum worker   | relation      | vacuum    |     0 |      0 |       0 |    165 |         0 |      0 |       
+ background worker   | relation      | bulkread  |     0 |      0 |         |      0 |         0 |      0 |       
+ background worker   | relation      | bulkwrite |     0 |      0 |       0 |      0 |         0 |      0 |       
+ background worker   | relation      | normal    |     0 |      0 |       0 |      0 |         0 |        |      0
+ background worker   | relation      | vacuum    |     0 |      0 |       0 |      0 |         0 |      0 |       
+ background worker   | temp relation | normal    |     0 |      0 |       0 |      0 |         0 |        |       
+ background writer   | relation      | normal    |       |      0 |         |        |           |        |      0
+ checkpointer        | relation      | normal    |       |    269 |         |        |           |        |    141
+ client backend      | relation      | bulkread  |     0 |      0 |         |      0 |         0 |      0 |       
+ client backend      | relation      | bulkwrite |     0 |      0 |       0 |      0 |         0 |      0 |       
+ client backend      | relation      | normal    |   684 |      0 |      88 |  46009 |         0 |        |      0
+ client backend      | relation      | vacuum    |     0 |      0 |       0 |     74 |         0 |      0 |       
+ client backend      | temp relation | normal    |     0 |      0 |       0 |      0 |         0 |        |       
+ slotsync worker     | relation      | bulkread  |     0 |      0 |         |      0 |         0 |      0 |       
+ slotsync worker     | relation      | bulkwrite |     0 |      0 |       0 |      0 |         0 |      0 |       
+ slotsync worker     | relation      | normal    |     0 |      0 |       0 |      0 |         0 |        |      0
+ slotsync worker     | relation      | vacuum    |     0 |      0 |       0 |      0 |         0 |      0 |       
+ slotsync worker     | temp relation | normal    |     0 |      0 |       0 |      0 |         0 |        |       
+ standalone backend  | relation      | bulkread  |     0 |      0 |         |      0 |         0 |      0 |       
+ standalone backend  | relation      | bulkwrite |     0 |      0 |       0 |      0 |         0 |      0 |       
+ standalone backend  | relation      | normal    |     0 |      0 |       0 |      0 |         0 |        |      0
+ standalone backend  | relation      | vacuum    |     0 |      0 |       0 |      0 |         0 |      0 |       
+ startup             | relation      | bulkread  |     0 |      0 |         |      0 |         0 |      0 |       
+ startup             | relation      | bulkwrite |     0 |      0 |       0 |      0 |         0 |      0 |       
+ startup             | relation      | normal    |     0 |      0 |       0 |      0 |         0 |        |      0
+ startup             | relation      | vacuum    |     0 |      0 |       0 |      0 |         0 |      0 |       
+ walsender           | relation      | bulkread  |     0 |      0 |         |      0 |         0 |      0 |       
+ walsender           | relation      | bulkwrite |     0 |      0 |       0 |      0 |         0 |      0 |       
+ walsender           | relation      | normal    |     0 |      0 |       0 |      0 |         0 |        |      0
+ walsender           | relation      | vacuum    |     0 |      0 |       0 |      0 |         0 |      0 |       
+ walsender           | temp relation | normal    |     0 |      0 |       0 |      0 |         0 |        |       
+(35 linhas)
+
+appdb=# 
+
+```
+
