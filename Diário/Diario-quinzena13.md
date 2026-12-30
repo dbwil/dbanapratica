@@ -1233,3 +1233,30 @@ Também foi possível compreender a diferença entre atualizações minor e majo
 Durante os testes, ocorreu uma falha na consulta ao repositório PGDG 14, mas foi possível continuar a verificação utilizando o parâmetro `--disablerepo=pgdg14`.
 
 
+1. Qual é a diferença entre uma versão principal e uma versão menor?
+
+A versão principal introduz novas funcionalidades e pode modificar estruturas internas do PostgreSQL. A versão menor é destinada principalmente à correção de bugs, vulnerabilidades de segurança e problemas de estabilidade, mantendo a compatibilidade dentro da mesma versão principal.
+
+2. Uma atualização menor exige migração dos arquivos de dados?
+
+Normalmente não. As atualizações menores preservam a compatibilidade dos arquivos de dados da mesma versão principal. Geralmente, é necessário parar o serviço, atualizar os binários e reiniciar o servidor, observando sempre as notas de lançamento.
+
+3. Uma atualização entre versões principais exige procedimentos adicionais?
+
+Sim. Uma mudança como PostgreSQL 17 para PostgreSQL 18 pode exigir migração dos dados. Os procedimentos mais utilizados são pg_upgrade e exportação e importação com pg_dump e pg_restore.
+
+4. Por que é importante acompanhar as atualizações disponibilizadas?
+
+Para corrigir vulnerabilidades de segurança, bugs e problemas de desempenho e estabilidade, evitando riscos de comprometimento e perda de dados.
+
+5. Como identificar a versão instalada?
+
+Podemos utilizar os comandos SELECT version() e SHOW server_version dentro do PostgreSQL, ou psql --version no terminal Linux.
+
+6. Como verificar se existem atualizações disponíveis no Rocky Linux?
+
+Utilizando o gerenciador de pacotes DNF, com o comando sudo dnf check-update. Também podemos filtrar os pacotes do PostgreSQL 17 utilizando sudo dnf check-update 'postgresql17*'.
+
+7. Quais cuidados devem ser tomados antes de atualizar uma instância?
+
+Realizar backups, consultar as notas de lançamento, verificar a compatibilidade das extensões, conferir o espaço disponível, planejar uma janela de manutenção, verificar configurações e preparar um procedimento de recuperação.
