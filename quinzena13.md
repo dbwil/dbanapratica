@@ -5630,6 +5630,7 @@ Explicação
 - repolist: lista os repositórios.
 - --enabled: mostra os repositórios habilitados.
 
+Um repositório é como uma biblioteca de programas disponíveis para instalação e atualização.
 
 O Rocky Linux pode disponibilizar PostgreSQL por seus próprios repositórios. Também existe o repositório oficial de pacotes do projeto PostgreSQL, conhecido como PGDG.
 
