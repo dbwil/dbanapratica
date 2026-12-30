@@ -6119,4 +6119,6 @@ check-update   	Verifica se existem atualizações disponíveis.
 
 'postgresql17*'	 Procura pacotes cujo nome começa com postgresql17.
 
+
+
 9.
