@@ -1018,3 +1018,218 @@ A atividade permitiu compreender como o PostgreSQL disponibiliza informações s
 Por meio da criação de uma tabela de teste e da execução de inserções, consultas, atualizações e exclusões, foi possível observar alterações nas estatísticas do banco.
 
 Com isso, foi possível compreender a importância do monitoramento das estatísticas de I/O para acompanhar o comportamento e investigar possíveis problemas de desempenho no PostgreSQL.
+
+
+
+# DIÁRIO DE BORDO — ATIVIDADE 9
+## Conhecendo as versões e o processo de atualização do PostgreSQL
+
+### 1. Ambiente utilizado
+
+- Sistema operacional: Rocky Linux 9.
+- Sistema de gerenciamento de pacotes: DNF.
+- Banco de dados: PostgreSQL 17.11.
+- Cliente: psql 17.11.
+- Banco utilizado: `appdb`.
+- Serviço: `postgresql-17`.
+- Porta: 5432.
+- Diretório de dados: `/var/lib/pgsql/17/data/`.
+- Diretório dos binários: `/usr/pgsql-17/bin/`.
+- Repositório de instalação: PGDG 17.
+
+### 2. Objetivo da atividade
+
+Conhecer como identificar a versão instalada do PostgreSQL, consultar os pacotes relacionados ao servidor, verificar os repositórios configurados no Rocky Linux e compreender como funciona o processo de consulta de atualizações.
+
+Também compreender a diferença entre atualizações minor e major, identificando os cuidados necessários antes de atualizar uma instalação PostgreSQL.
+
+### 3. Identificação da versão do PostgreSQL
+
+Inicialmente, foram realizadas consultas para identificar a versão do servidor e do cliente PostgreSQL.
+
+Comandos utilizados no psql:
+
+```sql
+SELECT version();
+
+SHOW server_version;
+
+SELECT current_database();
+```
+
+**Resultados observados:**
+
+- Versão do PostgreSQL: 17.11.
+- Versão do servidor: 17.11.
+- Banco de dados utilizado: appdb.
+- Arquitetura: 64 bits.
+
+Com essas consultas, foi possível confirmar que o ambiente de laboratório utiliza o PostgreSQL 17.11.
+
+### 4. Identificação dos pacotes instalados
+
+Foi utilizado o comando:
+
+```bash
+dnf list installed '*postgresql*'
+```
+
+A consulta permitiu identificar os pacotes PostgreSQL instalados no sistema.
+
+Foram identificados:
+
+- `postgresql17`
+- `postgresql17-libs`
+- `postgresql17-server`
+
+Todos instalados na versão 17.11, provenientes do repositório PGDG 17.
+
+Também foram utilizados:
+
+```bash
+dnf info installed postgresql17-server
+
+rpm -qi postgresql17-server
+```
+
+Esses comandos permitiram consultar informações detalhadas do pacote, incluindo versão, arquitetura, fornecedor, data de instalação e origem.
+
+Foi identificado como fornecedor o PostgreSQL Global Development Group.
+
+### 5. Verificação dos repositórios PostgreSQL
+
+Foi realizada a verificação dos repositórios configurados no sistema.
+
+Também foi consultado o arquivo:
+
+```bash
+/etc/yum.repos.d/pgdg-redhat-all.repo
+```
+
+Foi possível observar a configuração de diferentes repositórios PGDG, incluindo versões 14, 15, 16, 17 e 18.
+
+Essa etapa ajudou a compreender que os repositórios são responsáveis por disponibilizar os pacotes e suas respectivas atualizações para instalação pelo DNF.
+
+### 6. Verificação do serviço PostgreSQL
+
+Foram utilizados os comandos:
+
+```bash
+systemctl status postgresql-17
+
+systemctl is-enabled postgresql-17
+
+systemctl list-unit-files | grep postgresql
+```
+
+**Resultados observados:**
+
+- Serviço PostgreSQL: ativo (active/running).
+- Inicialização automática: habilitada (enabled).
+- Processo principal identificado: PID 984.
+- Executável: `/usr/pgsql-17/bin/postgres`.
+- Diretório de dados: `/var/lib/pgsql/17/data/`.
+
+Também foram identificados processos auxiliares do PostgreSQL, como checkpointer, background writer, walwriter, autovacuum launcher e logical replication launcher.
+
+Essa verificação confirmou que o servidor estava funcionando normalmente durante a atividade.
+
+### 7. Consulta de atualizações disponíveis
+
+Inicialmente, foi executado:
+
+```bash
+sudo dnf check-update 'postgresql17*'
+```
+
+Durante a consulta, ocorreu um erro HTTP 404 ao tentar acessar os metadados do repositório `pgdg14`.
+
+A mensagem indicou que o arquivo de metadados não foi encontrado no endereço consultado.
+
+Para continuar a verificação sem utilizar esse repositório naquela consulta, foi executado:
+
+```bash
+sudo dnf --disablerepo=pgdg14 check-update 'postgresql17*'
+```
+
+**Resultado observado:**
+
+Foram identificadas atualizações disponíveis no repositório PGDG 17:
+
+| Pacote | Versão instalada | Atualização disponível |
+|---|---|---|
+| postgresql17 | 17.11 | 17.12 |
+| postgresql17-libs | 17.11 | 17.12 |
+| postgresql17-server | 17.11 | 17.12 |
+
+Foi compreendido que o comando `check-update` apenas consulta a disponibilidade de atualizações. Ele não realiza a instalação dos novos pacotes.
+
+**Importante:** nenhuma atualização foi instalada. O ambiente permaneceu na versão PostgreSQL 17.11.
+
+### 8. Diferença entre atualização minor e major
+
+Durante a atividade, foi estudada a diferença entre os dois tipos de atualização.
+
+**Atualização minor:**
+
+É uma atualização dentro da mesma versão principal.
+
+Exemplo observado:
+
+PostgreSQL 17.11 → PostgreSQL 17.12.
+
+Esse tipo de atualização mantém a versão principal 17.
+
+**Atualização major:**
+
+É a mudança de uma versão principal para outra.
+
+Exemplo:
+
+PostgreSQL 17 → PostgreSQL 18.
+
+Esse processo exige planejamento, análise de compatibilidade, backup e procedimento apropriado de migração.
+
+Não foi realizada uma atualização major durante esta atividade.
+
+### 9. Dificuldades encontradas
+
+Uma das dificuldades encontradas foi o erro HTTP 404 apresentado durante a consulta ao repositório PGDG 14.
+
+Foi necessário compreender que o problema estava relacionado à obtenção dos metadados desse repositório e que isso não significava, por si só, que a instalação PostgreSQL 17 estivesse com defeito.
+
+Para prosseguir com a consulta, foi utilizado o parâmetro:
+
+```bash
+--disablerepo=pgdg14
+```
+
+Com isso, foi possível consultar as atualizações disponíveis para os pacotes PostgreSQL 17 sem alterar permanentemente a configuração dos repositórios.
+
+Outra dificuldade foi compreender a diferença entre verificar uma atualização disponível e efetivamente instalar essa atualização.
+
+### 10. Aprendizados obtidos
+
+Com a realização da atividade, aprendi a:
+
+- Identificar a versão do PostgreSQL por meio de consultas SQL.
+- Verificar os pacotes PostgreSQL instalados utilizando DNF e RPM.
+- Consultar informações detalhadas dos pacotes.
+- Identificar os repositórios responsáveis pela disponibilização dos pacotes.
+- Verificar o estado de funcionamento do serviço PostgreSQL.
+- Consultar atualizações disponíveis sem instalá-las.
+- Diferenciar atualização minor de atualização major.
+- Reconhecer erros de acesso aos metadados dos repositórios.
+- Compreender a importância do planejamento antes de atualizar um servidor de banco de dados.
+
+### 11. Conclusão
+
+A atividade permitiu conhecer melhor o processo de identificação de versões e consulta de atualizações do PostgreSQL no Rocky Linux.
+
+Foi possível confirmar que o ambiente utiliza o PostgreSQL 17.11, identificar os pacotes instalados, verificar o funcionamento do serviço e consultar a disponibilidade da versão 17.12.
+
+Também foi possível compreender a diferença entre atualizações minor e major e perceber que uma atualização de banco de dados exige atenção e planejamento.
+
+Durante os testes, ocorreu uma falha na consulta ao repositório PGDG 14, mas foi possível continuar a verificação utilizando o parâmetro `--disablerepo=pgdg14`.
+
+
