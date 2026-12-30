@@ -6092,4 +6092,31 @@ Procurando os arquivos de definição dos serviços PostgreSQL.
 8. Verificando atualizações disponíveis
 
 ```text
+[root@localhost wsantos]# sudo dnf --disablerepo=pgdg14 check-update 'postgresql17*'
+Rocky Linux 9 - BaseOS                                                                                                        7.0 kB/s | 4.3 kB     00:00    
+Rocky Linux 9 - BaseOS                                                                                                        8.5 MB/s |  17 MB     00:01    
+Rocky Linux 9 - AppStream                                                                                                     5.4 kB/s | 4.8 kB     00:00    
+Rocky Linux 9 - AppStream                                                                                                      10 MB/s |  19 MB     00:01    
+Rocky Linux 9 - Extras                                                                                                        4.1 kB/s | 3.1 kB     00:00    
 
+postgresql17.x86_64                                                            17.12-1PGDG.rhel9.8                                                      pgdg17
+postgresql17-libs.x86_64                                                       17.12-1PGDG.rhel9.8                                                      pgdg17
+postgresql17-server.x86_64                                                     17.12-1PGDG.rhel9.8                                                      pgdg17
+[root@localhost wsantos]# 
+
+```
+O que esse comando faz?
+
+Parte	Significado
+
+sudo	Executa com privilégios administrativos.
+
+dnf	Gerenciador de pacotes do Rocky Linux.
+
+--disablerepo=pgdg14	Ignora o repositório PGDG 14 apenas nesta execução.
+
+check-update	Verifica se existem atualizações disponíveis.
+
+'postgresql17*'	Procura pacotes cujo nome começa com postgresql17.
+
+9.
