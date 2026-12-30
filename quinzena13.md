@@ -5939,6 +5939,7 @@ Aprende a investigar a origem dos programas instalados e entender de onde o Linu
 
 7. Identificando a origem do pacote do servidor
 
+a. 1º Investigação
 
  ```text
 [root@localhost wsantos]# dnf info installed postgresql17-server
@@ -5963,4 +5964,39 @@ Descrição    : PostgreSQL is an advanced Object-Relational database management
 
  ```
 
- 
+ Esse comando consulta os dados do pacote instalado.
+
+
+
+b. 2º Investigação
+
+ ```text
+
+ [root@localhost wsantos]# rpm -qi postgresql17-server
+Name        : postgresql17-server
+Version     : 17.11
+Release     : 1PGDG.rhel9.8
+Architecture: x86_64
+Install Date: sáb 29 ago 2026 08:43:05
+Group       : Unspecified
+Size        : 31279126
+License     : PostgreSQL
+Signature   : RSA/SHA256, ter 11 ago 2026 18:20:39, Key ID 40bca2b408b40d20
+Source RPM  : postgresql17-17.11-1PGDG.rhel9.8.src.rpm
+Build Date  : ter 11 ago 2026 16:39:04
+Build Host  : pgrpms-rhel-9-8-x86-64-pgbuild
+Vendor      : PostgreSQL Global Development Group
+URL         : https://www.postgresql.org/
+Summary     : The programs needed to create and run a PostgreSQL server
+Description :
+PostgreSQL is an advanced Object-Relational database management system (DBMS).
+The postgresql17-server package contains the programs needed to create
+and run a PostgreSQL server, which will in turn allow you to create
+and maintain PostgreSQL databases.
+[root@localhost wsantos]# 
+
+ ```
+
+ O parâmetro -qi significa:
+- -q: consultar.
+- -i: apresentar informações detalhadas.
