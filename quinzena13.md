@@ -6000,3 +6000,42 @@ and maintain PostgreSQL databases.
  O parâmetro -qi significa:
 - -q: consultar.
 - -i: apresentar informações detalhadas.
+Esse comando consulta os metadados do pacote que estão registrados no RPM.
+
+
+Por que usamos dois comandos?
+
+Porque queremos comparar o que o DNF conhece sobre o pacote com as informações registradas diretamente no banco RPM.
+
+
+8. Identificando o serviço PostgreSQL
+
+ ```text
+
+[root@localhost wsantos]# systemctl status postgresql-17
+● postgresql-17.service - PostgreSQL 17 database server
+     Loaded: loaded (/usr/lib/systemd/system/postgresql-17.service; enabled; preset: disabled)
+     Active: active (running) since Fri 2026-12-04 15:19:18 -03; 3 weeks 4 days ago
+       Docs: https://www.postgresql.org/docs/17/static/
+   Main PID: 984 (postgres)
+      Tasks: 7 (limit: 27496)
+     Memory: 23.5M (peak: 41.4M)
+        CPU: 1min 19.880s
+     CGroup: /system.slice/postgresql-17.service
+             ├─ 984 /usr/pgsql-17/bin/postgres -D /var/lib/pgsql/17/data/
+             ├─1026 "postgres: logger "
+             ├─1040 "postgres: checkpointer "
+             ├─1041 "postgres: background writer "
+             ├─1047 "postgres: walwriter "
+             ├─1048 "postgres: autovacuum launcher "
+             └─1049 "postgres: logical replication launcher "
+
+dez 04 15:19:17 localhost.localdomain systemd[1]: Starting PostgreSQL 17 database server...
+dez 04 15:19:18 localhost.localdomain postgres[984]: 2026-12-04 15:19:18.447 -03 [984] LOG:  redirecionando saída do log para processo coletor de log
+dez 04 15:19:18 localhost.localdomain postgres[984]: 2026-12-04 15:19:18.447 -03 [984] DICA:  Saída futura do log aparecerá no diretório "log".
+dez 04 15:19:18 localhost.localdomain systemd[1]: Started PostgreSQL 17 database server.
+[root@localhost wsantos]# 
+
+ ```
+
+ 
