@@ -5996,7 +5996,12 @@ and maintain PostgreSQL databases.
 [root@localhost wsantos]# 
 
  ```
-
+Uma imformação importante:
+- Vendor informa quem fornece o pacote.
+- Version informa a versão do software.
+- Release identifica a compilação do pacote.
+- Architecture identifica a arquitetura suportada.
+  
  O parâmetro -qi significa:
 - -q: consultar.
 - -i: apresentar informações detalhadas.
@@ -6009,6 +6014,8 @@ Porque queremos comparar o que o DNF conhece sobre o pacote com as informações
 
 
 8. Identificando o serviço PostgreSQL
+
+a. 1º Investigação
 
  ```text
 
@@ -6038,4 +6045,51 @@ dez 04 15:19:18 localhost.localdomain systemd[1]: Started PostgreSQL 17 database
 
  ```
 
- 
+O systemctl é a ferramenta responsável pelo gerenciamento de serviços no Linux.
+
+O status solicita o estado atual.
+
+O postgresql-17 é o nome do serviço.
+
+O que significa?
+Informação	Significado
+
+Loaded	Serviço reconhecido pelo sistema
+
+Active	Estado atual
+
+running	Serviço em execução
+
+enabled	Configurado para iniciar automaticamente
+
+
+b. 2º Investigação
+
+ ```text
+
+[root@localhost wsantos]# systemctl is-enabled postgresql-17
+enabled
+[root@localhost wsantos]# 
+
+ ```
+
+ Esse comando responde se o serviço está habilitado para iniciar automaticamente com o Rocky Linux.
+
+
+
+c. 3º Investigação
+
+ ```text
+[root@localhost wsantos]# systemctl list-unit-files | grep postgresql
+postgresql-17.service                      enabled         disabled
+[root@localhost wsantos]# 
+
+```
+
+Procurando os arquivos de definição dos serviços PostgreSQL.
+
+
+8. Verificando atualizações disponíveis
+
+```text
+
