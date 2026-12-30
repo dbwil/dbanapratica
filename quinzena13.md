@@ -6091,6 +6091,23 @@ Procurando os arquivos de definição dos serviços PostgreSQL.
 
 8. Verificando atualizações disponíveis
 
+a. 1º Investigação (com erro)
+
+```text
+
+[root@localhost wsantos]# systemctl list-unit-files | grep postgresql
+postgresql-17.service                      enabled         disabled
+[root@localhost wsantos]# sudo dnf check-update 'postgresql17*'
+PostgreSQL 14 for RHEL / Rocky Linux / AlmaLinux 9.8 - x86_64                                                                 562  B/s | 146  B     00:00    
+Errors during downloading metadata for repository 'pgdg14':
+  - Status code: 404 for https://download.postgresql.org/pub/repos/yum/14/redhat/rhel-9.8-x86_64/repodata/repomd.xml (IP: 151.101.67.52)
+Erro: Falha ao baixar os metadados do repo. 'pgdg14': Cannot download repomd.xml: Cannot download repodata/repomd.xml: All mirrors were tried
+
+```
+
+
+2º. 2º Investigação
+
 ```text
 [root@localhost wsantos]# sudo dnf --disablerepo=pgdg14 check-update 'postgresql17*'
 Rocky Linux 9 - BaseOS                                                                                                        7.0 kB/s | 4.3 kB     00:00    
