@@ -5603,4 +5603,36 @@ Pense assim:
 - DNF: administra pacotes e resolve dependências entre eles.
 
 
+4. Identificando o repositório de origem
+
+   
+```text
+[root@localhost wsantos]# dnf repolist --enabled
+id do repo                                            nome do repo
+appstream                                             Rocky Linux 9 - AppStream
+baseos                                                Rocky Linux 9 - BaseOS
+epel                                                  Extra Packages for Enterprise Linux 9 - x86_64
+epel-cisco-openh264                                   Extra Packages for Enterprise Linux 9 openh264 (From Cisco) - x86_64
+extras                                                Rocky Linux 9 - Extras
+pgdg-common                                           PostgreSQL common RPMs for RHEL / Rocky Linux / AlmaLinux 9.8 - x86_64
+pgdg14                                                PostgreSQL 14 for RHEL / Rocky Linux / AlmaLinux 9.8 - x86_64
+pgdg15                                                PostgreSQL 15 for RHEL / Rocky Linux / AlmaLinux 9.8 - x86_64
+pgdg16                                                PostgreSQL 16 for RHEL / Rocky Linux / AlmaLinux 9.8 - x86_64
+pgdg17                                                PostgreSQL 17 for RHEL / Rocky Linux / AlmaLinux 9.8 - x86_64
+pgdg18                                                PostgreSQL 18 for RHEL / Rocky Linux / AlmaLinux 9.8 - x86_64
+[root@localhost wsantos]# 
+
+```
+
+Explicação
+
+- dnf: gerenciador de pacotes.
+- repolist: lista os repositórios.
+- --enabled: mostra os repositórios habilitados.
+
+
+O Rocky Linux pode disponibilizar PostgreSQL por seus próprios repositórios. Também existe o repositório oficial de pacotes do projeto PostgreSQL, conhecido como PGDG.
+
+O PGDG permite utilizar versões específicas do PostgreSQL independentemente da versão padrão disponibilizada pela distribuição.
+
 
