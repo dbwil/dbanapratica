@@ -5525,3 +5525,28 @@ O que estamos fazendo na prática?
 Estamos perguntando ao Rocky Linux:
 
 "Quais pacotes relacionados ao PostgreSQL estão instalados neste computador?"
+
+
+Cada linha representa um pacote diferente.
+- postgresql17: ferramentas e cliente.
+- postgresql17-server: servidor do banco de dados.
+- postgresql17-libs: bibliotecas necessárias.
+- postgresql17-contrib: extensões e funcionalidades adicionais.
+
+Entendendo cada parte do pacote:
+
+
+```text
+
+postgresql17-server-17.11-1PGDG.rhel9.x86_64
+
+```
+
+Parte	Significado
+postgresql17-server	Nome do pacote
+17.11	Versão do software
+1PGDG	Identificação da compilação
+rhel9	Família de distribuição compatível
+x86_64	Arquitetura de 64 bits
+
+O termo PGDG identifica o empacotamento do PostgreSQL Global Development Group.
