@@ -6106,7 +6106,7 @@ Erro: Falha ao baixar os metadados do repo. 'pgdg14': Cannot download repomd.xml
 ```
 
 
-2º. 2º Investigação
+b. 2º Investigação
 
 ```text
 [root@localhost wsantos]# sudo dnf --disablerepo=pgdg14 check-update 'postgresql17*'
