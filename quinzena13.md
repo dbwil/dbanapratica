@@ -6107,16 +6107,16 @@ postgresql17-server.x86_64                                                     1
 ```
 O que esse comando faz?
 
-Parte	Significado
+Significado:
 
 sudo	Executa com privilégios administrativos.
 
-dnf	Gerenciador de pacotes do Rocky Linux.
+dnf  	Gerenciador de pacotes do Rocky Linux.
 
---disablerepo=pgdg14	Ignora o repositório PGDG 14 apenas nesta execução.
+--disablerepo=pgdg14	 Ignora o repositório PGDG 14 apenas nesta execução.
 
-check-update	Verifica se existem atualizações disponíveis.
+check-update   	Verifica se existem atualizações disponíveis.
 
-'postgresql17*'	Procura pacotes cujo nome começa com postgresql17.
+'postgresql17*'	 Procura pacotes cujo nome começa com postgresql17.
 
 9.
