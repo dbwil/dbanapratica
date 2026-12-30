@@ -5481,19 +5481,19 @@ postgresql17-server-17.11-1PGDG.rhel9.8.x86_64
 O que significa cada parte?
 
 
-1. rpm
+a. rpm
 
 É o gerenciador de pacotes RPM, utilizado no Rocky Linux e em outras distribuições da família Red Hat.
 
 Um pacote RPM é um arquivo que contém programas, bibliotecas e informações necessárias para instalar um software.
 
-2. -q
+b. -q
 
 Significa query, ou consulta.
 
 Estamos pedindo ao RPM para consultar informações sobre os pacotes.
 
-3. -a
+c. -a
 
 Significa all, ou todos.
 
@@ -5502,23 +5502,23 @@ rpm -qa Significa:
 "Consulte todos os pacotes instalados no sistema."
 
 
-4. |
+d. |
 
 Esse símbolo é chamado de pipe.
 
 Ele envia a saída de um comando para outro comando.
 
-5. grep
+e. grep
 
 É uma ferramenta utilizada para procurar textos.
 
-6. -i
+f. -i
 
 Significa ignorar diferenças entre letras maiúsculas e minúsculas.
 
 Assim, PostgreSQL, postgresql e POSTGRESQL podem ser encontrados.
 
-7. postgresql
+g. postgresql
 
 É o texto que estamos procurando.
 O que estamos fazendo na prática?
@@ -5559,3 +5559,48 @@ rhel9	Família de distribuição compatível
 x86_64	Arquitetura de 64 bits
 
 O termo PGDG identifica o empacotamento do PostgreSQL Global Development Group.
+
+
+3. Entendendo os pacotes individualmente
+
+
+```text
+[root@localhost wsantos]# dnf list installed '*postgresql*'
+Pacotes instalados
+postgresql17.x86_64                                                            17.11-1PGDG.rhel9.8                                                     @pgdg17
+postgresql17-libs.x86_64                                                       17.11-1PGDG.rhel9.8                                                     @pgdg17
+postgresql17-server.x86_64                                                     17.11-1PGDG.rhel9.8                                                     @pgdg17
+[root@localhost wsantos]# 
+
+```
+
+O que é dnf?
+
+É o gerenciador de pacotes do Rocky Linux.
+
+Ele permite:
+- Instalar programas.
+- Remover programas.
+- Atualizar programas.
+- Consultar pacotes.
+- Consultar repositórios.
+  
+Entendendo os parâmetros:
+- list: solicita uma listagem.
+- installed: filtra os pacotes instalados.
+- '*postgresql*': procura nomes que contenham PostgreSQL.
+As aspas protegem os caracteres * para que o próprio DNF interprete o padrão.
+
+
+
+
+Qual a diferença entre RPM e DNF?
+
+O RPM consulta diretamente o banco local de pacotes instalados. O DNF oferece uma camada de gerenciamento que também trabalha com repositórios e dependências.
+
+Pense assim:
+- RPM: consulta e administra pacotes individualmente.
+- DNF: administra pacotes e resolve dependências entre eles.
+
+
+
