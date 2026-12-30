@@ -5471,4 +5471,57 @@ appdb=# \q
 
 ```text
 
+[root@localhost wsantos]# rpm -qa | grep -i postgresql
+postgresql17-libs-17.11-1PGDG.rhel9.8.x86_64
+postgresql17-17.11-1PGDG.rhel9.8.x86_64
+postgresql17-server-17.11-1PGDG.rhel9.8.x86_64
+[root@localhost wsantos]# 
 
+```
+O que significa cada parte?
+
+
+1. rpm
+
+É o gerenciador de pacotes RPM, utilizado no Rocky Linux e em outras distribuições da família Red Hat.
+
+Um pacote RPM é um arquivo que contém programas, bibliotecas e informações necessárias para instalar um software.
+
+2. -q
+
+Significa query, ou consulta.
+
+Estamos pedindo ao RPM para consultar informações sobre os pacotes.
+
+3. -a
+
+Significa all, ou todos.
+
+rpm -qa Significa:
+
+"Consulte todos os pacotes instalados no sistema."
+
+
+4. |
+
+Esse símbolo é chamado de pipe.
+
+Ele envia a saída de um comando para outro comando.
+
+5. grep
+
+É uma ferramenta utilizada para procurar textos.
+
+6. -i
+
+Significa ignorar diferenças entre letras maiúsculas e minúsculas.
+
+Assim, PostgreSQL, postgresql e POSTGRESQL podem ser encontrados.
+
+7. postgresql
+
+É o texto que estamos procurando.
+O que estamos fazendo na prática?
+Estamos perguntando ao Rocky Linux:
+
+"Quais pacotes relacionados ao PostgreSQL estão instalados neste computador?"
