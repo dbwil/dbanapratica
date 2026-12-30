@@ -5543,10 +5543,19 @@ postgresql17-server-17.11-1PGDG.rhel9.x86_64
 ```
 
 Parte	Significado
+
+
 postgresql17-server	Nome do pacote
+
+
 17.11	Versão do software
+
+
 1PGDG	Identificação da compilação
+
+
 rhel9	Família de distribuição compatível
+
 x86_64	Arquitetura de 64 bits
 
 O termo PGDG identifica o empacotamento do PostgreSQL Global Development Group.
