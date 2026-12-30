@@ -946,14 +946,14 @@ Consulte a documentação específica da versão 18, evitando materiais antigos 
 
 ## Checklist
 
-- [ ] Conceito de I/O pesquisado.
-- [ ] `pg_stat_io` pesquisada.
-- [ ] `pg_stat_database` consultada.
-- [ ] Estatísticas de leitura investigadas.
-- [ ] Estatísticas de escrita investigadas.
-- [ ] Diferença entre cache e disco compreendida.
-- [ ] Estatísticas antes e depois comparadas.
-- [ ] Diário de bordo atualizado.
+- [x] Conceito de I/O pesquisado.
+- [x] `pg_stat_io` pesquisada.
+- [x] `pg_stat_database` consultada.
+- [x] Estatísticas de leitura investigadas.
+- [x] Estatísticas de escrita investigadas.
+- [x] Diferença entre cache e disco compreendida.
+- [x] Estatísticas antes e depois comparadas.
+- [x] Diário de bordo atualizado.
 
 ---
 
@@ -5428,5 +5428,47 @@ Elas permitem acompanhar operações de leitura, escrita, acertos no cache, grav
 5. Por que as estatísticas de I/O não devem ser analisadas isoladamente?
 
 Porque o desempenho do banco depende de vários fatores, como consultas executadas, índices, quantidade de dados, memória disponível, armazenamento e volume de acessos. Uma estatística isolada não explica necessariamente a causa de um problema. É preciso relacionar os indicadores com o comportamento geral do banco.
+
+
+
+
+# Atividade 9 - Conhecendo as versões e o processo de atualização do PostgreSQL
+
+
+1. Identificando a versão do servidor.
+
+```text
+
+[root@localhost wsantos]# sudo -u postgres psql -d appdb
+psql (17.11)
+Digite "help" para obter ajuda.
+
+appdb=# SELECT version();
+                                                  version                                                   
+------------------------------------------------------------------------------------------------------------
+ PostgreSQL 17.11 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 11.5.0 20240719 (Red Hat 11.5.0-14), 64-bit
+(1 linha)
+
+appdb=# SHOW server_version;
+ server_version 
+----------------
+ 17.11
+(1 linha)
+
+appdb=# SELECT current_database();
+ current_database 
+------------------
+ appdb
+(1 linha)
+
+appdb=# \q
+[root@localhost wsantos]# 
+
+```
+
+
+2. Identificando os pacotes instalados
+
+```text
 
 
