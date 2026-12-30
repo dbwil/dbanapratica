@@ -5637,3 +5637,55 @@ O Rocky Linux pode disponibilizar PostgreSQL por seus próprios repositórios. T
 O PGDG permite utilizar versões específicas do PostgreSQL independentemente da versão padrão disponibilizada pela distribuição.
 
 
+5. Procurando repositórios relacionados ao PostgreSQL, inclusive os desabilitados.
+
+
+```text
+[root@localhost wsantos]# dnf repolist all | grep -i postgres
+pgdg-common                      PostgreSQL common RPMs for RHEL /  habilitado
+pgdg-common-debuginfo            PostgreSQL common RPMs for RHEL /  desabilitado
+pgdg-common-source               PostgreSQL common SRPMs for RHEL / desabilitado
+pgdg-common-testing              PostgreSQL common testing RPMs for desabilitado
+pgdg-common-testing-source       PostgreSQL common testing SRPMs fo desabilitado
+pgdg14                           PostgreSQL 14 for RHEL / Rocky Lin habilitado
+pgdg14-debuginfo                 PostgreSQL 14 for RHEL / Rocky Lin desabilitado
+pgdg14-source                    PostgreSQL 14 for RHEL / Rocky Lin desabilitado
+pgdg14-updates-testing           PostgreSQL 14 for RHEL / Rocky Lin desabilitado
+pgdg14-updates-testing-debuginfo PostgreSQL 14 for RHEL / Rocky Lin desabilitado
+pgdg14-updates-testing-source    PostgreSQL 14 for RHEL / Rocky Lin desabilitado
+pgdg15                           PostgreSQL 15 for RHEL / Rocky Lin habilitado
+pgdg15-debuginfo                 PostgreSQL 15 for RHEL / Rocky Lin desabilitado
+pgdg15-source                    PostgreSQL 15 for RHEL / Rocky Lin desabilitado
+pgdg15-updates-testing           PostgreSQL 15 for RHEL / Rocky Lin desabilitado
+pgdg15-updates-testing-debuginfo PostgreSQL 15 for RHEL / Rocky Lin desabilitado
+pgdg15-updates-testing-source    PostgreSQL 15 for RHEL / Rocky Lin desabilitado
+pgdg16                           PostgreSQL 16 for RHEL / Rocky Lin habilitado
+pgdg16-debuginfo                 PostgreSQL 16 for RHEL / Rocky Lin desabilitado
+pgdg16-source                    PostgreSQL 16 for RHEL / Rocky Lin desabilitado
+pgdg16-updates-testing           PostgreSQL 16 for RHEL / Rocky Lin desabilitado
+pgdg16-updates-testing-debuginfo PostgreSQL 16 for RHEL / Rocky Lin desabilitado
+pgdg16-updates-testing-source    PostgreSQL 16 for RHEL / Rocky Lin desabilitado
+pgdg17                           PostgreSQL 17 for RHEL / Rocky Lin habilitado
+pgdg17-debuginfo                 PostgreSQL 17 for RHEL / Rocky Lin desabilitado
+pgdg17-source                    PostgreSQL 17 for RHEL / Rocky Lin desabilitado
+pgdg17-updates-testing           PostgreSQL 17 for RHEL / Rocky Lin desabilitado
+pgdg17-updates-testing-debuginfo PostgreSQL 17 for RHEL / Rocky Lin desabilitado
+pgdg17-updates-testing-source    PostgreSQL 17 for RHEL / Rocky Lin desabilitado
+pgdg18                           PostgreSQL 18 for RHEL / Rocky Lin habilitado
+pgdg18-debuginfo                 PostgreSQL 18 for RHEL / Rocky Lin desabilitado
+pgdg18-source                    PostgreSQL 18 for RHEL / Rocky Lin desabilitado
+pgdg18-updates-testing           PostgreSQL 18 for RHEL / Rocky Lin desabilitado
+pgdg18-updates-testing-debuginfo PostgreSQL 18 for RHEL / Rocky Lin desabilitado
+pgdg18-updates-testing-source    PostgreSQL 18 for RHEL / Rocky Lin desabilitado
+pgdg19-updates-testing           PostgreSQL 19 for RHEL / Rocky Lin desabilitado
+pgdg19-updates-testing-debuginfo PostgreSQL 19 for RHEL / Rocky Lin desabilitado
+pgdg19-updates-testing-source    PostgreSQL 19 for RHEL / Rocky Lin desabilitado
+pgdg20-updates-testing           PostgreSQL 20 for RHEL / Rocky Lin desabilitado
+pgdg20-updates-testing-debuginfo PostgreSQL 20 for RHEL / Rocky Lin desabilitado
+pgdg20-updates-testing-source    PostgreSQL 20 for RHEL / Rocky Lin desabilitado
+[root@localhost wsantos]# 
+
+```
+Por que verificar isso?
+
+Porque o DNF consulta os repositórios habilitados para encontrar atualizações. Se o repositório correto não estiver habilitado, ele pode não encontrar a versão esperada.
