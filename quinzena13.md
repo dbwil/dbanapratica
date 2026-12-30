@@ -5689,3 +5689,278 @@ pgdg20-updates-testing-source    PostgreSQL 20 for RHEL / Rocky Lin desabilitado
 Por que verificar isso?
 
 Porque o DNF consulta os repositórios habilitados para encontrar atualizações. Se o repositório correto não estiver habilitado, ele pode não encontrar a versão esperada.
+
+
+
+6. Investigando os arquivos de configuração dos repositórios
+
+
+a. 1º Investigação
+
+```text
+[root@localhost wsantos]# ls -l /etc/yum.repos.d/
+total 52
+-rw-r--r--. 1 root root  1052 jun 23  2026 epel-cisco-openh264.repo
+-rw-r--r--. 1 root root  1333 jun 23  2026 epel.repo
+-rw-r--r--. 1 root root  1432 jun 23  2026 epel-testing.repo
+-rw-r--r--. 1 root root 14406 jul 16 17:49 pgdg-redhat-all.repo
+-rw-r--r--. 1 root root  6610 ago 14 07:17 rocky-addons.repo
+-rw-r--r--. 1 root root  1165 ago 14 07:17 rocky-devel.repo
+-rw-r--r--. 1 root root  2387 ago 14 07:17 rocky-extras.repo
+-rw-r--r--. 1 root root  3417 ago 14 07:17 rocky.repo
+-rw-r--r--. 1 root root  1425 ago 14 07:17 rocky-security.repo
+[root@localhost wsantos]# 
+
+```
+
+Vamos entender:
+- ls: lista arquivos e diretórios.
+- -l: apresenta informações detalhadas.
+- /etc/yum.repos.d/: diretório onde ficam os arquivos de configuração dos repositórios.
+
+
+b. 2º Investigação
+
+
+```text
+[root@localhost wsantos]# grep -i -n -E 'postgres|pgdg' /etc/yum.repos.d/*.repo
+/etc/yum.repos.d/pgdg-redhat-all.repo:2:# PGDG Red Hat Enterprise Linux / Rocky Linux / AlmaLinux repositories	#
+/etc/yum.repos.d/pgdg-redhat-all.repo:5:# PGDG Red Hat Enterprise Linux / Rocky Linux / AlmaLinux stable common
+/etc/yum.repos.d/pgdg-redhat-all.repo:6:# repository for all PostgreSQL versions
+/etc/yum.repos.d/pgdg-redhat-all.repo:8:[pgdg-common]
+/etc/yum.repos.d/pgdg-redhat-all.repo:9:name=PostgreSQL common RPMs for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:10:baseurl=https://download.postgresql.org/pub/repos/yum/common/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:13:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:16:# We provide extra packages to support some of the RPMs in the PostgreSQL RPM
+/etc/yum.repos.d/pgdg-redhat-all.repo:19:[pgdg-rhel9-extras]
+/etc/yum.repos.d/pgdg-redhat-all.repo:20:name=Extra packages to support some RPMs in the PostgreSQL RPM repo for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:21:baseurl=https://download.postgresql.org/pub/repos/yum/extras/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:24:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:27:[pgdg-rhel9-extras-testing]
+/etc/yum.repos.d/pgdg-redhat-all.repo:28:name=Extra packages to support some RPMs in the PostgreSQL RPM repo for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Updates testing
+/etc/yum.repos.d/pgdg-redhat-all.repo:29:baseurl=https://download.postgresql.org/pub/repos/yum/testing/extras/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:32:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:35:# PGDG Red Hat Enterprise Linux / Rocky Linux / AlmaLinux stable repositories:
+/etc/yum.repos.d/pgdg-redhat-all.repo:37:[pgdg18]
+/etc/yum.repos.d/pgdg-redhat-all.repo:38:name=PostgreSQL 18 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:39:baseurl=https://download.postgresql.org/pub/repos/yum/18/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:42:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:45:[pgdg17]
+/etc/yum.repos.d/pgdg-redhat-all.repo:46:name=PostgreSQL 17 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:47:baseurl=https://download.postgresql.org/pub/repos/yum/17/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:50:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:53:[pgdg16]
+/etc/yum.repos.d/pgdg-redhat-all.repo:54:name=PostgreSQL 16 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:55:baseurl=https://download.postgresql.org/pub/repos/yum/16/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:58:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:61:[pgdg15]
+/etc/yum.repos.d/pgdg-redhat-all.repo:62:name=PostgreSQL 15 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:63:baseurl=https://download.postgresql.org/pub/repos/yum/15/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:66:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:69:[pgdg14]
+/etc/yum.repos.d/pgdg-redhat-all.repo:70:name=PostgreSQL 14 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:71:baseurl=https://download.postgresql.org/pub/repos/yum/14/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:74:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:77:# PGDG RHEL / Rocky Linux / AlmaLinux Updates Testing common repositories.
+/etc/yum.repos.d/pgdg-redhat-all.repo:79:[pgdg-common-testing]
+/etc/yum.repos.d/pgdg-redhat-all.repo:80:name=PostgreSQL common testing RPMs for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:81:baseurl=https://download.postgresql.org/pub/repos/yum/testing/common/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:84:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:87:# PGDG RHEL / Rocky Linux / AlmaLinux Updates Testing repositories. (These packages should not be used in production)
+/etc/yum.repos.d/pgdg-redhat-all.repo:88:# Available for PostgreSQL 14 and above.
+/etc/yum.repos.d/pgdg-redhat-all.repo:90:[pgdg20-updates-testing]
+/etc/yum.repos.d/pgdg-redhat-all.repo:91:name=PostgreSQL 20 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Updates testing
+/etc/yum.repos.d/pgdg-redhat-all.repo:92:baseurl=https://download.postgresql.org/pub/repos/yum/testing/20/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:95:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:98:[pgdg19-updates-testing]
+/etc/yum.repos.d/pgdg-redhat-all.repo:99:name=PostgreSQL 19 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Updates testing
+/etc/yum.repos.d/pgdg-redhat-all.repo:100:baseurl=https://download.postgresql.org/pub/repos/yum/testing/19/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:103:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:106:[pgdg18-updates-testing]
+/etc/yum.repos.d/pgdg-redhat-all.repo:107:name=PostgreSQL 18 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Updates testing
+/etc/yum.repos.d/pgdg-redhat-all.repo:108:baseurl=https://download.postgresql.org/pub/repos/yum/testing/18/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:111:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:114:[pgdg17-updates-testing]
+/etc/yum.repos.d/pgdg-redhat-all.repo:115:name=PostgreSQL 17 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Updates testing
+/etc/yum.repos.d/pgdg-redhat-all.repo:116:baseurl=https://download.postgresql.org/pub/repos/yum/testing/17/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:119:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:122:[pgdg16-updates-testing]
+/etc/yum.repos.d/pgdg-redhat-all.repo:123:name=PostgreSQL 16 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Updates testing
+/etc/yum.repos.d/pgdg-redhat-all.repo:124:baseurl=https://download.postgresql.org/pub/repos/yum/testing/16/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:127:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:130:[pgdg15-updates-testing]
+/etc/yum.repos.d/pgdg-redhat-all.repo:131:name=PostgreSQL 15 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Updates testing
+/etc/yum.repos.d/pgdg-redhat-all.repo:132:baseurl=https://download.postgresql.org/pub/repos/yum/testing/15/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:135:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:138:[pgdg14-updates-testing]
+/etc/yum.repos.d/pgdg-redhat-all.repo:139:name=PostgreSQL 14 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Updates testing
+/etc/yum.repos.d/pgdg-redhat-all.repo:140:baseurl=https://download.postgresql.org/pub/repos/yum/testing/14/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:143:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:146:# PGDG Red Hat Enterprise Linux / Rocky Linux / AlmaLinux SRPM testing common repository
+/etc/yum.repos.d/pgdg-redhat-all.repo:148:[pgdg-common-source]
+/etc/yum.repos.d/pgdg-redhat-all.repo:149:name=PostgreSQL common SRPMs for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Source
+/etc/yum.repos.d/pgdg-redhat-all.repo:150:baseurl=https://dnf-srpms.postgresql.org/srpms/common/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:153:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:156:# PGDG RHEL / Rocky Linux / AlmaLinux Extras SRPM repository
+/etc/yum.repos.d/pgdg-redhat-all.repo:158:[pgdg-rhel9-extras-source]
+/etc/yum.repos.d/pgdg-redhat-all.repo:159:name=SRPMs of the Extras packages to support some RPMs in the PostgreSQL RPM repo RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:160:baseurl=https://dnf-srpms.postgresql.org/srpms/extras/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:163:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:166:# PGDG RHEL / Rocky Linux / AlmaLinux testing common SRPM repository for all PostgreSQL versions
+/etc/yum.repos.d/pgdg-redhat-all.repo:168:[pgdg-common-testing-source]
+/etc/yum.repos.d/pgdg-redhat-all.repo:169:name=PostgreSQL common testing SRPMs for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:170:baseurl=https://dnf-srpms.postgresql.org/srpms/testing/common/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:173:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:176:# PGDG RHEL / Rocky Linux / AlmaLinux Extras Testing SRPM repository
+/etc/yum.repos.d/pgdg-redhat-all.repo:178:[pgdg-rhel9-extras-testing-source]
+/etc/yum.repos.d/pgdg-redhat-all.repo:179:name=SRPMs of the Extras packages to support some RPMs in the PostgreSQL RPM repo RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:180:baseurl=https://dnf-srpms.postgresql.org/srpms/testing/extras/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:183:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:186:# PGDG Source RPMs (SRPMS) and their testing repositories:
+/etc/yum.repos.d/pgdg-redhat-all.repo:188:[pgdg20-updates-testing-source]
+/etc/yum.repos.d/pgdg-redhat-all.repo:189:name=PostgreSQL 20 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Source updates testing
+/etc/yum.repos.d/pgdg-redhat-all.repo:190:baseurl=https://dnf-srpms.postgresql.org/srpms/testing/20/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:193:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:196:[pgdg19-updates-testing-source]
+/etc/yum.repos.d/pgdg-redhat-all.repo:197:name=PostgreSQL 19 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Source updates testing
+/etc/yum.repos.d/pgdg-redhat-all.repo:198:baseurl=https://dnf-srpms.postgresql.org/srpms/testing/19/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:201:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:204:[pgdg18-source]
+/etc/yum.repos.d/pgdg-redhat-all.repo:205:name=PostgreSQL 18 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Source
+/etc/yum.repos.d/pgdg-redhat-all.repo:206:baseurl=https://dnf-srpms.postgresql.org/srpms/18/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:209:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:212:[pgdg18-updates-testing-source]
+/etc/yum.repos.d/pgdg-redhat-all.repo:213:name=PostgreSQL 18 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Source updates testing
+/etc/yum.repos.d/pgdg-redhat-all.repo:214:baseurl=https://dnf-srpms.postgresql.org/srpms/testing/18/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:217:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:220:[pgdg17-source]
+/etc/yum.repos.d/pgdg-redhat-all.repo:221:name=PostgreSQL 17 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Source
+/etc/yum.repos.d/pgdg-redhat-all.repo:222:baseurl=https://dnf-srpms.postgresql.org/srpms/17/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:225:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:228:[pgdg17-updates-testing-source]
+/etc/yum.repos.d/pgdg-redhat-all.repo:229:name=PostgreSQL 17 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Source updates testing
+/etc/yum.repos.d/pgdg-redhat-all.repo:230:baseurl=https://dnf-srpms.postgresql.org/srpms/testing/17/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:233:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:236:[pgdg16-source]
+/etc/yum.repos.d/pgdg-redhat-all.repo:237:name=PostgreSQL 16 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Source
+/etc/yum.repos.d/pgdg-redhat-all.repo:238:baseurl=https://dnf-srpms.postgresql.org/srpms/16/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:241:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:244:[pgdg16-updates-testing-source]
+/etc/yum.repos.d/pgdg-redhat-all.repo:245:name=PostgreSQL 16 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Source updates testing
+/etc/yum.repos.d/pgdg-redhat-all.repo:246:baseurl=https://dnf-srpms.postgresql.org/srpms/testing/16/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:249:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:252:[pgdg15-source]
+/etc/yum.repos.d/pgdg-redhat-all.repo:253:name=PostgreSQL 15 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Source
+/etc/yum.repos.d/pgdg-redhat-all.repo:254:baseurl=https://dnf-srpms.postgresql.org/srpms/15/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:257:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:260:[pgdg15-updates-testing-source]
+/etc/yum.repos.d/pgdg-redhat-all.repo:261:name=PostgreSQL 15 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Source updates testing
+/etc/yum.repos.d/pgdg-redhat-all.repo:262:baseurl=https://dnf-srpms.postgresql.org/srpms/testing/15/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:265:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:268:[pgdg14-source]
+/etc/yum.repos.d/pgdg-redhat-all.repo:269:name=PostgreSQL 14 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Source
+/etc/yum.repos.d/pgdg-redhat-all.repo:270:baseurl=https://dnf-srpms.postgresql.org/srpms/14/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:273:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:276:[pgdg14-updates-testing-source]
+/etc/yum.repos.d/pgdg-redhat-all.repo:277:name=PostgreSQL 14 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Source updates testing
+/etc/yum.repos.d/pgdg-redhat-all.repo:278:baseurl=https://dnf-srpms.postgresql.org/srpms/testing/14/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:281:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:286:[pgdg-common-debuginfo]
+/etc/yum.repos.d/pgdg-redhat-all.repo:287:name=PostgreSQL common RPMs for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Debuginfo
+/etc/yum.repos.d/pgdg-redhat-all.repo:288:baseurl=https://dnf-debuginfo.postgresql.org/debug/common/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:291:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:296:[pgdg18-debuginfo]
+/etc/yum.repos.d/pgdg-redhat-all.repo:297:name=PostgreSQL 18 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Debuginfo
+/etc/yum.repos.d/pgdg-redhat-all.repo:298:baseurl=https://dnf-debuginfo.postgresql.org/debug/18/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:301:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:304:[pgdg17-debuginfo]
+/etc/yum.repos.d/pgdg-redhat-all.repo:305:name=PostgreSQL 17 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Debuginfo
+/etc/yum.repos.d/pgdg-redhat-all.repo:306:baseurl=https://dnf-debuginfo.postgresql.org/debug/17/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:309:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:312:[pgdg16-debuginfo]
+/etc/yum.repos.d/pgdg-redhat-all.repo:313:name=PostgreSQL 16 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Debuginfo
+/etc/yum.repos.d/pgdg-redhat-all.repo:314:baseurl=https://dnf-debuginfo.postgresql.org/debug/16/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:317:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:320:[pgdg15-debuginfo]
+/etc/yum.repos.d/pgdg-redhat-all.repo:321:name=PostgreSQL 15 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Debuginfo
+/etc/yum.repos.d/pgdg-redhat-all.repo:322:baseurl=https://dnf-debuginfo.postgresql.org/debug/15/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:325:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:328:[pgdg14-debuginfo]
+/etc/yum.repos.d/pgdg-redhat-all.repo:329:name=PostgreSQL 14 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Debuginfo
+/etc/yum.repos.d/pgdg-redhat-all.repo:330:baseurl=https://dnf-debuginfo.postgresql.org/debug/14/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:333:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:337:# Available for PostgreSQL 14 and above.
+^[[A/etc/yum.repos.d/pgdg-redhat-all.repo:339:[pgdg20-updates-testing-debuginfo]
+/etc/yum.repos.d/pgdg-redhat-all.repo:340:name=PostgreSQL 20 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Debuginfo
+/etc/yum.repos.d/pgdg-redhat-all.repo:341:baseurl=https://dnf-debuginfo.postgresql.org/testing/debug/20/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:344:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:347:[pgdg19-updates-testing-debuginfo]
+/etc/yum.repos.d/pgdg-redhat-all.repo:348:name=PostgreSQL 19 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Debuginfo
+/etc/yum.repos.d/pgdg-redhat-all.repo:349:baseurl=https://dnf-debuginfo.postgresql.org/testing/debug/19/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:352:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:355:[pgdg18-updates-testing-debuginfo]
+/etc/yum.repos.d/pgdg-redhat-all.repo:356:name=PostgreSQL 18 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Debuginfo
+/etc/yum.repos.d/pgdg-redhat-all.repo:357:baseurl=https://dnf-debuginfo.postgresql.org/testing/debug/18/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:360:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:363:[pgdg17-updates-testing-debuginfo]
+/etc/yum.repos.d/pgdg-redhat-all.repo:364:name=PostgreSQL 17 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Debuginfo
+/etc/yum.repos.d/pgdg-redhat-all.repo:365:baseurl=https://dnf-debuginfo.postgresql.org/testing/debug/17/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:368:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:371:[pgdg16-updates-testing-debuginfo]
+/etc/yum.repos.d/pgdg-redhat-all.repo:372:name=PostgreSQL 16 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Debuginfo
+/etc/yum.repos.d/pgdg-redhat-all.repo:373:baseurl=https://dnf-debuginfo.postgresql.org/testing/debug/16/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:376:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:379:[pgdg15-updates-testing-debuginfo]
+/etc/yum.repos.d/pgdg-redhat-all.repo:380:name=PostgreSQL 15 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Debuginfo
+/etc/yum.repos.d/pgdg-redhat-all.repo:381:baseurl=https://dnf-debuginfo.postgresql.org/testing/debug/15/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:384:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+/etc/yum.repos.d/pgdg-redhat-all.repo:387:[pgdg14-updates-testing-debuginfo]
+/etc/yum.repos.d/pgdg-redhat-all.repo:388:name=PostgreSQL 14 for RHEL / Rocky Linux / AlmaLinux 9.8 - $basearch - Debuginfo
+/etc/yum.repos.d/pgdg-redhat-all.repo:389:baseurl=https://dnf-debuginfo.postgresql.org/testing/debug/14/redhat/rhel-9.8-$basearch
+/etc/yum.repos.d/pgdg-redhat-all.repo:392:gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+[root@localhost wsantos]# grep -i -n -E 'postgres|pgdg' /etc/yum.repos.d/*.repo
+
+```
+
+Vamos desmontar:
+- grep: pesquisa textos.
+- -i: ignora maiúsculas e minúsculas.
+- -n: apresenta o número da linha.
+- -E: permite utilizar expressões regulares.
+- 'postgres|pgdg': procura PostgreSQL ou PGDG.
+- *.repo: examina os arquivos com extensão .repo.
+
+Aqui estamos procurando informações sobre a configuração dos repositórios.
+
+O que você aprende com isso?
+
+Aprende a investigar a origem dos programas instalados e entender de onde o Linux recebe atualizações.
+
+
+7. Identificando a origem do pacote do servidor
+
+
+ ```text
+[root@localhost wsantos]# dnf info installed postgresql17-server
+Pacotes instalados
+Nome         : postgresql17-server
+Versão       : 17.11
+Lançamento   : 1PGDG.rhel9.8
+Arquitetura  : x86_64
+Tamanho      : 30 M
+Origem       : postgresql17-17.11-1PGDG.rhel9.8.src.rpm
+Repositório  : @System
+A partir do  : pgdg17
+Resumo       : The programs needed to create and run a PostgreSQL server
+URL          : https://www.postgresql.org/
+Licença      : PostgreSQL
+Descrição    : PostgreSQL is an advanced Object-Relational database management system (DBMS).
+             : The postgresql17-server package contains the programs needed to create
+             : and run a PostgreSQL server, which will in turn allow you to create
+             : and maintain PostgreSQL databases.
+
+[root@localhost wsantos]# 
+
+ ```
+
+ 
